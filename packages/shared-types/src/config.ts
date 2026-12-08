@@ -80,6 +80,8 @@ export interface AppConfig {
   readonly maxTurns: number;
   /** Kebijakan persetujuan tool. */
   readonly approvalMode: ApprovalMode;
+  /** Persona yang otomatis dipakai chat baru. */
+  readonly defaultPersonaId: string | null;
 }
 
 /** Model yang tersedia untuk dipilih. */

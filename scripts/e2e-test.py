@@ -138,6 +138,20 @@ cek("persona dibuat", p.get("ok"))
 pid = next((x["id"] for x in p.get("data", {}).get("personas", []) if x["name"] == "e2e-persona"), None)
 cek("persona terdaftar", pid is not None)
 if pid:
+    # Regresi: persona dulu hanya per sesi, sehingga chat BARU kehilangan persona.
+    lama = req("GET", "/api/config").get("data", {}).get("defaultPersonaId")
+    req("POST", "/api/personas/default", {"personaId": pid})
+    baru = req("POST", "/api/session").get("data", {})
+    cek("persona default dipakai chat baru", baru.get("personaId") == pid)
+    req("DELETE", f"/api/session?id={baru.get('id')}")
+
+    req("POST", "/api/personas/default", {"personaId": None})
+    tanpa = req("POST", "/api/session").get("data", {})
+    cek("default persona bisa dilepas", tanpa.get("personaId") is None)
+    req("DELETE", f"/api/session?id={tanpa.get('id')}")
+    # Kembalikan default yang dipakai user sebelum tes.
+    req("POST", "/api/personas/default", {"personaId": lama})
+
     cek("persona dihapus", req("DELETE", f"/api/personas?id={pid}").get("ok"))
 
 # ── 6. Agent kustom + permissions ──

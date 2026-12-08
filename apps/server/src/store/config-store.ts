@@ -26,6 +26,13 @@ export interface StoredConfig {
   maxTurns: number;
   /** Kapan agent harus meminta izin sebelum menjalankan tool. */
   approvalMode: ApprovalMode;
+  /**
+   * Persona yang dipakai otomatis oleh chat BARU.
+   *
+   * Sebelumnya persona hanya disimpan per sesi; membuat chat baru selalu
+   * menghasilkan `personaId: null` sehingga persona "hilang" setiap ganti chat.
+   */
+  defaultPersonaId: string | null;
 }
 
 const DEFAULTS: StoredConfig = {
@@ -40,6 +47,7 @@ const DEFAULTS: StoredConfig = {
   agentMode: 'build',
   maxTurns: 150,
   approvalMode: 'manual',
+  defaultPersonaId: null,
 };
 
 /** Pilihan yang sah; dipakai route untuk validasi. */

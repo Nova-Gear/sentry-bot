@@ -17,6 +17,7 @@ import type {
 } from '@sentry-bot/shared-types';
 
 import { dataDir } from '../platform.ts';
+import { loadConfig } from './config-store.ts';
 import { ensureDir, readJson, writeJson } from './json-file.ts';
 
 export function sessionsDir(): string {
@@ -31,6 +32,9 @@ function sessionFile(id: string): string {
 export function createSession(title = 'Chat baru'): SessionDetail {
   ensureDir(sessionsDir());
   const now = Date.now();
+  // Chat baru mewarisi persona default dari config, sehingga persona tidak
+  // "hilang" setiap kali user membuat chat atau berpindah folder proyek.
+  const bawaan = loadConfig().defaultPersonaId;
   const session: SessionDetail = {
     id: crypto.randomUUID(),
     title,
@@ -39,6 +43,7 @@ export function createSession(title = 'Chat baru'): SessionDetail {
     messages: [],
     activity: [],
     terminal: [],
+    ...(bawaan !== null && bawaan.length > 0 ? { personaId: bawaan } : {}),
   };
   writeJson(sessionFile(session.id), session);
   return session;

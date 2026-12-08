@@ -7,6 +7,7 @@ import {
   PersonaError,
   updatePersona,
 } from '../store/persona-store.ts';
+import { saveConfig } from '../store/config-store.ts';
 import { getSession, saveSession } from '../store/session-store.ts';
 import { badRequest, fail, ok } from './respond.ts';
 
@@ -131,4 +132,29 @@ export async function activate(request: Request, url: URL): Promise<Response> {
     saveSession({ ...session, personaId });
   }
   return ok({ sessionId, personaId });
+}
+
+/**
+ * POST /api/personas/default — tetapkan persona yang dipakai chat berikutnya.
+ *
+ * Persona sebelumnya hanya per sesi sehingga setiap chat baru kehilangan
+ * persona. Dengan default ini, chat baru otomatis memakai persona tersebut.
+ */
+export async function setDefault(request: Request): Promise<Response> {
+  let body: { personaId?: unknown };
+  try {
+    body = (await request.json()) as { personaId?: unknown };
+  } catch {
+    return badRequest('Body harus JSON');
+  }
+  const raw = body.personaId;
+  if (raw !== null && typeof raw !== 'string') {
+    return badRequest('Field "personaId" harus string atau null');
+  }
+  const personaId = typeof raw === 'string' && raw.length > 0 ? raw : null;
+  if (personaId !== null && !listPersonas().some((p) => p.id === personaId)) {
+    return badRequest('Persona tidak ditemukan');
+  }
+  saveConfig({ defaultPersonaId: personaId });
+  return ok({ defaultPersonaId: personaId });
 }

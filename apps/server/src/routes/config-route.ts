@@ -58,6 +58,7 @@ export async function getConfig(): Promise<Response> {
     agentMode: stored.agentMode,
     maxTurns: stored.maxTurns,
     approvalMode: stored.approvalMode,
+    defaultPersonaId: stored.defaultPersonaId,
   };
 
   return ok(config);

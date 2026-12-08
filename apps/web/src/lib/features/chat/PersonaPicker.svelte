@@ -1,11 +1,13 @@
 <script lang="ts">
 import { ChevronDown, Trash2, UserRound } from '@lucide/svelte';
 import { onMount } from 'svelte';
+import { toast } from 'svelte-sonner';
 import { Button } from '$lib/components/ui/button';
 import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 import { Input } from '$lib/components/ui/input';
 import { Label } from '$lib/components/ui/label';
 import { Textarea } from '$lib/components/ui/textarea';
+import { cn } from '$lib/utils';
 
 import { apiGet, apiPost } from '../../api/client.ts';
 import { chat } from '../../stores/chat.svelte.ts';
@@ -25,6 +27,8 @@ let { compact = false }: Props = $props();
 
 let personas = $state<readonly Persona[]>([]);
 let activeId = $state<string | null>(null);
+/** Persona yang dipakai otomatis oleh chat baru (dari /api/config). */
+let defaultId = $state<string | null>(null);
 let name = $state('');
 let instructions = $state('');
 let busy = $state(false);
@@ -57,6 +61,11 @@ async function loadList(): Promise<void> {
   personas = (await apiGet<{ personas: readonly Persona[] }>('/api/personas')).personas;
 }
 
+async function loadDefault(): Promise<void> {
+  const cfg = await apiGet<{ defaultPersonaId?: string | null }>('/api/config');
+  defaultId = cfg.defaultPersonaId ?? null;
+}
+
 async function loadActive(): Promise<void> {
   const sessionId = chat.activeId;
   if (sessionId === null) {
@@ -69,17 +78,34 @@ async function loadActive(): Promise<void> {
   activeId = detail.personaId ?? null;
 }
 
+/**
+ * Pilih persona untuk sesi ini **dan** jadikan default untuk chat berikutnya.
+ *
+ * Sebelumnya pilihan hanya berlaku pada sesi aktif; chat baru (atau setelah
+ * pindah folder proyek) kembali tanpa persona. Sekarang persona yang dipilih
+ * ikut disimpan sebagai default.
+ */
 async function choose(personaId: string | null): Promise<void> {
-  const sessionId = chat.activeId;
-  if (sessionId === null || busy) return;
+  if (busy) return;
   busy = true;
   error = null;
   try {
-    await apiPost<{ personaId: string | null }, { personaId: string | null }>(
-      `/api/personas/active?session=${encodeURIComponent(sessionId)}`,
-      { personaId },
-    );
+    // 1) Simpan sebagai default agar chat baru mewarisinya.
+    await apiPost<{ personaId: string | null }, unknown>('/api/personas/default', {
+      personaId,
+    });
+    // 2) Terapkan juga ke sesi yang sedang dibuka (bila ada).
+    const sessionId = chat.activeId;
+    if (sessionId !== null) {
+      await apiPost<{ personaId: string | null }, { personaId: string | null }>(
+        `/api/personas/active?session=${encodeURIComponent(sessionId)}`,
+        { personaId },
+      );
+    }
     activeId = personaId;
+    defaultId = personaId;
+    const label = personas.find((p) => p.id === personaId)?.name ?? 'tanpa persona';
+    toast.success(`Persona ${label} dipakai untuk chat baru`);
   } catch (cause) {
     error = cause instanceof Error ? cause.message : 'gagal memilih persona';
   } finally {
@@ -123,7 +149,7 @@ async function remove(id: string): Promise<void> {
 }
 
 onMount(() => {
-  void Promise.all([loadList(), loadActive()]).catch(() => undefined);
+  void Promise.all([loadList(), loadDefault(), loadActive()]).catch(() => undefined);
 });
 
 let lastSession: string | null = null;
@@ -166,7 +192,12 @@ $effect(() => {
         onSelect={() => void choose(persona.id)}
         class="justify-between"
       >
-        <span class={activeId === persona.id ? 'text-primary' : ''}>{persona.name}</span>
+        <span class="flex min-w-0 items-center gap-1.5">
+          <span class={cn('truncate', activeId === persona.id && 'text-primary')}>{persona.name}</span>
+          {#if defaultId === persona.id}
+            <span class="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground">default</span>
+          {/if}
+        </span>
         <button
           type="button"
           class="text-muted-foreground hover:text-destructive"
@@ -182,6 +213,10 @@ $effect(() => {
     {/each}
 
     <DropdownMenu.Separator />
+
+    {#if error !== null}
+      <p class="px-2 text-xs text-destructive">{error}</p>
+    {/if}
 
     <div class="flex flex-col gap-1.5 p-2">
       <Label for="persona-name" class="text-xs">Nama persona</Label>

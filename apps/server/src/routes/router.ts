@@ -165,6 +165,11 @@ const routes: readonly Route[] = [
   },
   {
     method: 'POST',
+    path: '/api/personas/default',
+    handler: (request) => personaRoute.setDefault(request),
+  },
+  {
+    method: 'POST',
     path: '/api/personas/active',
     handler: (request, url) => personaRoute.activate(request, url),
   },
