@@ -1,0 +1,33 @@
+# ── Dependency & build output ─────────────────────────────────────────
+node_modules/
+dist/
+.svelte-kit/
+target/
+*.tsbuildinfo
+
+# ── Tauri sidecar binaries (di-generate, jangan di-commit) ────────────
+apps/desktop/src-tauri/binaries/
+apps/desktop/src-tauri/gen/
+
+# ── OS noise ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editor ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ── Runtime & data ────────────────────────────────────────────────────
+*.log
+.env
+.env.local
+.data/
+
+# ── Signing & secret (JANGAN PERNAH di-commit) ────────────────────────
+*.p12
+*.pfx
+*.pem
+*.cer
+*.mobileprovision
+.env.signing

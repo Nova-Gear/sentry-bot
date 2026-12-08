@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements untuk sidecar Bun (sentry-bot-server).
+
+  Bun memakai JIT dan memetakan memori yang bisa dieksekusi. Di bawah
+  hardened runtime (opsi runtime) macOS memblokir alokasi itu dengan error
+  "Ran out of executable memory" dan sinyal 5. Tiga entitlement berikut adalah
+  yang diizinkan Apple untuk runtime JavaScript:
+    allow-jit, allow-unsigned-executable-memory,
+    allow-dyld-environment-variables
+
+  Tanpa entitlements ini, signing hardened runtime mematikan aplikasi.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <true/>
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <key>com.apple.security.network.server</key>
+  <true/>
+</dict>
+</plist>

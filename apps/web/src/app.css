@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/**
+ * DESIGN SYSTEM — Sentry Bot (shadcn-svelte)
+ *
+ * Nilai token mengikuti preset **shadcn neutral** apa adanya (oklch, dark
+ * mode). Jangan mengubah hue di sini: kalau butuh warna lain, ganti preset
+ * resmi (`components.json` → `--preset`), bukan menambal satu token.
+ *
+ * Satu-satunya tambahan di luar shadcn:
+ *  - `--success`  : status "installed"/"ready" di status bar
+ *  - `--font-mono`: kode & terminal
+ *
+ * Catatan kontras: `--primary` shadcn gelap adalah ABU TERANG dengan teks
+ * GELAP (`--primary-foreground`). Itu sebabnya tombol tampak "putih", bukan
+ * oranye. Jangan menukar pasangan ini tanpa menghitung ulang rasio.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  /* ── Preset shadcn "neutral" (dark) — nilai resmi, tanpa modifikasi ── */
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  /* Dibuat lebih terang dari latar sidebar (0.205) supaya item aktif & hover
+     benar-benar terlihat. Ini kustomisasi TOKEN, bukan mengubah komponen. */
+  --sidebar-accent: oklch(0.32 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Cascadia Code', monospace;
+  --font-heading: var(--font-sans);
+
+  /* Skala teks aplikasi.
+     Default Tailwind: xs=12px, sm=14px. Di aplikasi desktop padat, 12px terlalu
+     kecil untuk label/teks baca (sidebar, panel pengaturan). Skala dinaikkan
+     satu tingkat lewat token (bukan mengubah tiap komponen):
+       xs   → 13px  (teks sekunder/label kecil, tetap terbaca)
+       sm   → 14px  (teks utama/body)
+       base → 15px
+     `text-[11px]` yang tersisa diganti memakai token ini. */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem; /* 14px, sama dengan default */
+  --text-base: 0.9375rem; /* 15px */
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Tambahan di luar shadcn: status sukses (engine/gateway siap) */
+  --color-success: var(--success);
+}
+
+@layer base {
+  :root {
+    --success: oklch(0.72 0.17 150);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    /* Skala teks dasar shadcn: 0.875rem (text-sm) + line-height 1.5 */
+    @apply bg-background text-sm leading-relaxed text-foreground;
+    font-feature-settings: 'tnum' 1;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  #app {
+    height: 100%;
+  }
+
+  h1 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+
+  h2 {
+    @apply text-base font-semibold;
+  }
+
+  h3 {
+    @apply text-sm font-semibold;
+  }
+
+  /* Placeholder mengikuti token muted, bukan warna bawaan browser */
+  ::placeholder {
+    @apply text-muted-foreground;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    @apply font-mono;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Tombol (terutama varian ghost/icon di header) mengeset `outline-none` lewat
+ * utility sehingga focus ring global tertimpa. Beri ring yang benar-benar
+ * terlihat saat fokus keyboard, dengan specificity lebih tinggi dari utility
+ * `focus-visible:outline-none` milik komponen Button. */
+@layer utilities {
+  button:focus-visible,
+  a[data-slot='button']:focus-visible {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 40%, transparent) !important;
+  }
+}

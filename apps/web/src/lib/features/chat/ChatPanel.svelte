@@ -1,0 +1,92 @@
+<script lang="ts">
+import type { ChatMessage } from '@sentry-bot/shared-types';
+import { cn } from '$lib/utils';
+
+interface Props {
+  messages?: readonly ChatMessage[];
+  busy?: boolean;
+  emptyHint?: string;
+}
+
+let { messages = [], busy = false, emptyHint = 'mulai percakapan baru' }: Props = $props();
+
+let viewport: HTMLDivElement | undefined = $state();
+let pinnedToBottom = true;
+
+function onScroll(): void {
+  if (viewport === undefined) {
+    return;
+  }
+  const distance = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
+  pinnedToBottom = distance < 80;
+}
+
+// Ikuti pesan baru hanya bila user sedang di bawah (tidak mengganggu pembacaan).
+$effect(() => {
+  const signature = messages.map((message) => {
+    const block = message.blocks[0];
+    return block?.type === 'text' ? block.text.length : 0;
+  });
+  void signature;
+  if (pinnedToBottom && viewport !== undefined) {
+    viewport.scrollTop = viewport.scrollHeight;
+  }
+});
+</script>
+
+<section
+  class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+  bind:this={viewport}
+  {onScroll}
+  aria-live="polite"
+  tabindex="0"
+>
+  {#if messages.length === 0}
+    <p class="m-auto text-sm text-muted-foreground">{emptyHint}</p>
+  {:else}
+    {#each messages as message (message.id)}
+      {@const hasVisibleBlock = message.blocks.some(
+        (block) => block.type !== 'text' || block.text.trim().length > 0,
+      )}
+      {#if hasVisibleBlock}
+        <article
+          class={cn(
+            'max-w-[72ch] rounded-lg bg-card px-4 py-2 break-words whitespace-pre-wrap',
+            message.role === 'user' && 'self-end bg-secondary',
+          )}
+        >
+          {#if message.reasoning !== undefined && message.reasoning.length > 0}
+            <!-- Proses berpikir model: hanya muncul bila mesin mengirimkannya. -->
+            <details class="mb-2 rounded-md border border-border/60 bg-background/40 px-2 py-1">
+              <summary class="cursor-pointer select-none text-xs text-muted-foreground">
+                Proses berpikir
+              </summary>
+              <pre class="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground"
+                >{message.reasoning}</pre
+              >
+            </details>
+          {/if}
+          {#each message.blocks as block, index (index)}
+            {#if block.type === 'text'}
+              {#if block.text.trim().length > 0}
+                <p>{block.text}</p>
+              {/if}
+            {:else if block.type === 'code'}
+              <pre class="mt-2 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs"><code
+                  >{block.code}</code
+                ></pre>
+            {:else}
+              <img class="max-w-full rounded-md" src={block.dataUri} alt={block.alt} loading="lazy" />
+            {/if}
+          {/each}
+        </article>
+      {/if}
+    {/each}
+    {#if busy}
+      <p class="flex items-center gap-2 text-sm text-muted-foreground">
+        <span class="inline-block size-1.5 animate-pulse rounded-full bg-primary"></span>
+        mengetik…
+      </p>
+    {/if}
+  {/if}
+</section>
