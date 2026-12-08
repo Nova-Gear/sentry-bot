@@ -51,7 +51,7 @@ $effect(() => {
       {#if hasVisibleBlock}
         <article
           class={cn(
-            'max-w-[72ch] rounded-lg bg-card px-4 py-2 break-words whitespace-pre-wrap',
+            'max-w-[72ch] rounded-lg bg-card px-4 py-2 break-words',
             message.role === 'user' && 'self-end bg-secondary',
           )}
         >
@@ -69,7 +69,7 @@ $effect(() => {
           {#each message.blocks as block, index (index)}
             {#if block.type === 'text'}
               {#if block.text.trim().length > 0}
-                <p>{block.text}</p>
+                <p class="whitespace-pre-wrap">{block.text}</p>
               {/if}
             {:else if block.type === 'code'}
               <pre class="mt-2 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs"><code
