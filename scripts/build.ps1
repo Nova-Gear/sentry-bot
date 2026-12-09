@@ -184,10 +184,10 @@ Tulis "  sidecar siap ($sizeMb MB)"
 Tulis 'Bundle installer Tauri (NSIS)... pertama kali bisa lama (kompilasi Rust + unduh NSIS).'
 Push-Location apps\desktop
 if ($Debug) {
-    bun run tauri build -- --target x86_64-pc-windows-msvc --debug --bundles nsis
+    bun run tauri build --target x86_64-pc-windows-msvc --debug --bundles nsis
 }
 else {
-    bun run tauri build -- --target x86_64-pc-windows-msvc --bundles nsis
+    bun run tauri build --target x86_64-pc-windows-msvc --bundles nsis
 }
 $bundleOk = $LASTEXITCODE -eq 0
 Pop-Location

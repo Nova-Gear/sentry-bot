@@ -18,10 +18,12 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             sidecar: darwin-arm64
+            bundles: dmg
             artifact: "*.dmg"
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             sidecar: windows-x64
+            bundles: nsis
             artifact: "*-setup.exe"
 
     runs-on: ${{ matrix.os }}
@@ -51,7 +53,9 @@ jobs:
         run: cd apps/server && bun run build:${{ matrix.sidecar }}
 
       - name: Build desktop bundle
-        run: cd apps/desktop && bun run tauri build -- --target ${{ matrix.target }}
+        # `--bundles` dibatasi per-OS: tauri.conf.json memuat dmg+app+nsis+msi,
+        # sedangkan msi butuh WiX dan tidak bisa dibangun di macOS.
+        run: cd apps/desktop && bun run tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
