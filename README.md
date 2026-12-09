@@ -188,6 +188,17 @@ cd apps/desktop && bun run build:win:cross
 CI (`.github/workflows/release.yml`) membangun kedua platform di runner native
 saat push tag `v*`.
 
+### Installer tanpa PC Windows
+
+Build Windows bisa dijalankan dari macOS lewat GitHub Actions:
+
+1. Buka tab **Actions** → workflow **release** → **Run workflow**.
+2. Tunggu job `build (windows-latest, …)` selesai.
+3. Unduh artifact **`sentry-bot-windows-x64`** → berisi `*-setup.exe`.
+
+Tiap OS hanya membangun bundler yang relevan (macOS: `dmg`, Windows: `nsis`),
+karena `msi` membutuhkan WiX dan tidak dapat dibuat di macOS.
+
 ---
 
 ## Data & konfigurasi
