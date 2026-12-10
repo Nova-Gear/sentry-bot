@@ -134,8 +134,8 @@ $effect(() => {
         </article>
         <Button
           variant="ghost-faint"
-          size="icon-sm"
-          class="absolute -top-2 {message.role === 'user' ? 'end-1' : 'start-1'} opacity-0 transition-opacity group-hover/msg:opacity-100 focus-visible:opacity-100"
+          size="icon-copy"
+          class="absolute top-1 {message.role === 'user' ? 'end-1' : 'start-1'} opacity-0 transition-opacity group-hover/msg:opacity-100 focus-visible:opacity-100"
           aria-label={pesanTersalin === message.id ? 'tersalin' : 'salin pesan'}
           title={pesanTersalin === message.id ? 'tersalin' : 'Salin pesan'}
           onclick={() => void salinPesan(message)}

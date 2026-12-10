@@ -44,7 +44,7 @@
 		{#if showCloseButton}
 			<SheetPrimitive.Close data-slot="sheet-close">
 				{#snippet child({ props })}
-					<Button variant="ghost" class="absolute top-3 right-3" size="icon-sm" {...props}>
+					<Button variant="ghost-faint" class="absolute right-2 top-2 z-10 size-6 border-0 rounded-[6px]" size="icon-sm" {...props}>
 						<IconPlaceholder
 							lucide="XIcon"
 							tabler="IconX"

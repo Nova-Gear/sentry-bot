@@ -107,10 +107,10 @@
            menjadi centang setelah berhasil disalin). -->
       <div class="group relative">
         <pre
-          class="overflow-x-auto rounded-md bg-background p-2 pe-10 font-mono text-xs"><code>{block.text}</code></pre>
+          class="overflow-x-auto rounded-md bg-background py-2 pe-9 ps-2 font-mono text-xs"><code>{block.text}</code></pre>
         <Button
           variant="ghost-faint"
-          size="icon-sm"
+          size="icon-copy"
           class="absolute end-1 top-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
           aria-label={tersalin === bi ? 'tersalin' : 'salin kode'}
           title={tersalin === bi ? 'tersalin' : 'Salin kode'}

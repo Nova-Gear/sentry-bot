@@ -16,7 +16,7 @@ import * as Sheet from '$lib/components/ui/sheet';
 import * as Sidebar from '$lib/components/ui/sidebar';
 import { Toaster } from '$lib/components/ui/sonner';
 import * as Tooltip from '$lib/components/ui/tooltip';
-import { FileText } from '@lucide/svelte';
+import { X } from '@lucide/svelte';
 import StatusBar from './lib/components/StatusBar.svelte';
 import ActivityPanel from './lib/features/chat/ActivityPanel.svelte';
 import ApprovalDialog from './lib/features/chat/ApprovalDialog.svelte';
@@ -305,8 +305,24 @@ onMount(() => {
   </Sheet.Root>
 
   <Sheet.Root bind:open={showFiles}>
-    <Sheet.Content side="right" class="w-[min(92vw,34rem)] max-w-none gap-0 p-0" aria-describedby={undefined}>
+    <Sheet.Content
+      side="right"
+      class="w-[min(92vw,34rem)] max-w-none gap-0 p-0"
+      showCloseButton={false}
+      aria-describedby={undefined}
+    >
       <Sheet.Title class="sr-only">file workspace</Sheet.Title>
+      <!-- Header sama seperti panel editor: judul mengisi, tombol tutup ikut
+           header. Sebelumnya X bawaan sheet mengambang absolut di atas judul. -->
+      <div class="flex w-full shrink-0 items-start gap-2 border-b border-border/70 bg-muted/30 p-4">
+        <div class="flex min-w-0 flex-1 flex-col gap-1">
+          <span class="text-[15px] font-[530] leading-5">File workspace</span>
+          <span class="truncate text-[13px] leading-4 text-muted-foreground">{workdirAktif ?? 'folder kerja sesi'}</span>
+        </div>
+        <Button variant="ghost-faint" size="icon-copy" class="shrink-0" aria-label="tutup" onclick={() => (showFiles = false)}>
+          <X class="size-3.5" />
+        </Button>
+      </div>
       <div class="min-h-0 flex-1 overflow-auto">
         {#key fileRefresh}
           <FileBrowser onOpenFile={(path) => (diffPath = path)} />
@@ -316,21 +332,34 @@ onMount(() => {
   </Sheet.Root>
 
   <Sheet.Root open={diffPath !== null} onOpenChange={(open) => { if (!open) diffPath = null; }}>
-    <Sheet.Content side="right" class="w-[min(92vw,46rem)] max-w-none gap-0 p-0" aria-describedby={undefined}>
+    <Sheet.Content side="right" class="w-[min(92vw,46rem)] max-w-none gap-0 p-0" showCloseButton={false} aria-describedby={undefined}>
       <Sheet.Title class="sr-only">editor file</Sheet.Title>
       <div class="flex min-h-0 flex-1 flex-col overflow-auto [&>*]:shrink-0">
         {#if diffPath !== null}
           <!-- Satu panel, satu judul berkas. Sebelumnya FileEditor dan DiffPanel
                masing-masing menggambar header sendiri (path + tombol tutup),
                sehingga terbaca seperti dua panel bertumpuk. -->
-          <div class="flex min-w-0 items-center gap-2 border-b border-border/70 bg-muted/30 px-3 py-2">
-            <FileText class="size-3.5 shrink-0 text-muted-foreground" />
-            <span class="min-w-0 flex-1 truncate font-mono text-xs" title={diffPath}>
-              {diffPath.split('/').pop() ?? diffPath}
-            </span>
-            <span class="shrink-0 font-mono text-[11px] text-muted-foreground"
-              >{diffPath.includes('/uploads/') ? 'lampiran' : 'berkas'}</span
+          <!-- Header mengikuti OpenCode (packages/ui/src/overlays/dialog):
+                 flex row, judul flex-1 min-w-0, tombol tutup sebagai ANAK
+                 header — bukan elemen absolut yang bisa menimpa judul. -->
+          <div class="flex w-full shrink-0 items-start gap-2 border-b border-border/70 bg-muted/30 p-4">
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <span class="truncate text-[15px] font-[530] leading-5" title={diffPath}>
+                {diffPath.split('/').pop() ?? diffPath}
+              </span>
+              <span class="truncate text-[13px] leading-4 text-muted-foreground"
+                >{diffPath.includes('/uploads/') ? 'lampiran' : 'berkas'}</span
+              >
+            </div>
+            <Button
+              variant="ghost-faint"
+              size="icon-copy"
+              class="shrink-0"
+              aria-label="tutup"
+              onclick={() => (diffPath = null)}
             >
+              <X class="size-3.5" />
+            </Button>
           </div>
           <FileEditor path={diffPath} onSaved={() => (fileRefresh += 1)} />
           {#key fileRefresh}

@@ -36,6 +36,12 @@
 				control: "h-7 gap-1.5 rounded-[6px] border-0 px-[11px] text-[13px] font-medium [&_svg:not([class*='size-'])]:size-3.5",
 				/** Tombol kirim: sama tinggi dengan kotak ketik agar sejajar. */
 				submit: "h-10 gap-1.5 rounded-lg border-0 px-3 text-[13px] font-medium [&_svg:not([class*='size-'])]:size-3.5",
+				/**
+				 * `icon-copy`: ukuran tombol ikon di dalam konten, mengikuti
+				 * OpenCode `icon-button-v2` size="small" (20x20, radius 4px).
+				 * Dipakai tombol salin pada blok kode dan pesan.
+				 */
+				"icon-copy": "size-5 rounded-[4px] border-0 p-0 [&_svg:not([class*='size-'])]:size-3",
 			},
 		},
 		defaultVariants: {
