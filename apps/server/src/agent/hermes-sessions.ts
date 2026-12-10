@@ -28,6 +28,8 @@ export interface SesiHermes {
   readonly source: string;
   readonly input_tokens: number;
   readonly output_tokens: number;
+  /** Induk sesi ini bila ia subagent, atau null. */
+  readonly parent_session_id: string | null;
   /** Perkiraan biaya sesi (USD) menurut hermes. */
   readonly estimated_cost_usd: number;
   readonly tool_call_count: number;
@@ -77,6 +79,7 @@ function keSesi(raw: Record<string, unknown>): SesiHermes {
     source: str(raw['source']),
     input_tokens: num(raw['input_tokens']),
     output_tokens: num(raw['output_tokens']),
+    parent_session_id: typeof raw['parent_session_id'] === 'string' ? raw['parent_session_id'] : null,
     estimated_cost_usd: num(raw['estimated_cost_usd']),
     tool_call_count: num(raw['tool_call_count']),
   };
@@ -225,4 +228,17 @@ export async function detailSesi(opsi: OpsiGateway, sessionId: string): Promise<
   if (!res.ok) return null;
   const body = (await res.json()) as { session?: Record<string, unknown> };
   return body.session === undefined ? null : keSesi(body.session);
+}
+
+/**
+ * Jumlah sesi anak (subagent) untuk satu sesi induk.
+ *
+ * Hermes menyimpan `parent_session_id` (GAP.md §1). Yang bisa dilakukan hanya
+ * **mendaftar/hitung** — bukan timeline inline, karena event alur anak tidak
+ * tersedia (GAP.md P2).
+ *
+ * Dihitung dari daftar sesi yang sudah dimuat, tanpa permintaan tambahan.
+ */
+export function hitungAnak(semua: readonly SesiHermes[], indukId: string): number {
+  return semua.filter((s) => s.parent_session_id === indukId).length;
 }

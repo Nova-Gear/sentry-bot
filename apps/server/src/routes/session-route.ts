@@ -1,7 +1,16 @@
 /** Route sesi chat: daftar, detail, buat, pilih, hapus. */
 import type { SessionDetail, SessionSummary } from '@sentry-bot/shared-types';
 
-import { daftarSkill, detailSesi, hapusSesi, pesanSesi, setPin, ubahJudul } from '../agent/hermes-sessions.ts';
+import {
+  daftarSesi,
+  daftarSkill,
+  detailSesi,
+  hapusSesi,
+  hitungAnak,
+  pesanSesi,
+  setPin,
+  ubahJudul,
+} from '../agent/hermes-sessions.ts';
 import { getActiveSessionId, setActiveSessionId } from '../store/active-session.ts';
 import { getGateway } from '../store/runtime.ts';
 import {
@@ -65,7 +74,15 @@ export async function hermesDetail(url: URL): Promise<Response> {
     const pesan = await pesanSesi(opsi, hermesSessionId);
     // Data sesi dari hermes: biaya, token, jumlah tool (GAP.md §1).
     const info = await detailSesi(opsi, hermesSessionId);
-    return ok({ session, hermesMessages: pesan, hermesInfo: info });
+    // Subagent: hanya bisa dihitung dari daftar (GAP.md P2), bukan timeline.
+    let subagent = 0;
+    try {
+      const daftar = await daftarSesi(opsi, 200, 0);
+      subagent = hitungAnak(daftar.sessions, hermesSessionId);
+    } catch {
+      subagent = 0;
+    }
+    return ok({ session, hermesMessages: pesan, hermesInfo: info, subagent });
   } catch {
     // Gateway gagal membaca: tetap layani dari cache lokal agar UI hidup.
     return ok<SessionDetail>(session);

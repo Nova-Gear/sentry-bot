@@ -76,6 +76,8 @@ let infoSesi = $state<{
   output_tokens?: number;
   tool_call_count?: number;
 } | null>(null);
+/** Jumlah subagent sesi ini (dihitung hermes dari parent_session_id). */
+let subagentSesi = $state(0);
 /** Ambil ringkasan sesi (biaya, token, tool) dari hermes. */
 async function muatInfoSesi(id: string): Promise<void> {
   try {
@@ -86,6 +88,7 @@ async function muatInfoSesi(id: string): Promise<void> {
     // Jangan timpa bila sesi sudah berganti saat permintaan berjalan.
     if (chat.activeId !== id) return;
     infoSesi = b.ok && b.data?.hermesInfo ? b.data.hermesInfo : null;
+    subagentSesi = (b.data as { subagent?: number } | undefined)?.subagent ?? 0;
   } catch {
     infoSesi = null;
   }
@@ -206,6 +209,10 @@ onMount(() => {
               {/if}
               {#if (infoSesi.input_tokens ?? 0) > 0}
                 <span class="opacity-60">{(infoSesi.input_tokens ?? 0).toLocaleString('id-ID')}→{(infoSesi.output_tokens ?? 0).toLocaleString('id-ID')}</span>
+              {/if}
+              {#if subagentSesi > 0}
+                <!-- GAP.md P2: subagent hanya bisa dihitung, bukan timeline. -->
+                <span class="opacity-60">{subagentSesi} subagent</span>
               {/if}
             </span>
           {/if}

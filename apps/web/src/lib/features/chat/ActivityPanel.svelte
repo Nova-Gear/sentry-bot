@@ -49,7 +49,9 @@ const running = $derived(items.filter((item) => item.status === 'running').lengt
             ></span>
             <span class="shrink-0 font-mono text-foreground">{item.title}</span>
             {#if item.detail}
-              <code class="truncate">{item.detail}</code>
+              <!-- Pola OpenCode `truncated-text` (COMPONENTS.md §8): dipotong
+                   dengan ellipsis, isi penuh lewat tooltip. -->
+              <code class="min-w-0 truncate" title={item.detail}>{item.detail}</code>
             {/if}
           </li>
         {/each}
