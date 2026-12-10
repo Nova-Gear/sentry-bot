@@ -31,6 +31,17 @@ interface Payload {
   readonly stages: readonly InstallStage[];
 }
 
+/** Ambil angka versi saja dari teks versi mesin (mis. "0.23.6"). */
+function versiRingkas(versi: string): string {
+  const m = /(\d+\.\d+(?:\.\d+)?)/.exec(versi);
+  return m === null ? versi.replace(/\s*\(.*$/, '') : (m[1] ?? versi);
+}
+
+/** Teks lengkap versi mesin, hanya untuk bagian detail. */
+function namaEngine(versi: string): string {
+  return `Mesin: ${versi}`;
+}
+
 let data = $state<Payload | null>(null);
 let busy = $state(false);
 let error = $state<string | null>(null);
@@ -87,7 +98,7 @@ const progressPct = $derived(
     <div class="flex items-center justify-between">
       <CardTitle class="flex items-center gap-2 text-base font-semibold">
         <Boxes class="size-4 text-muted-foreground" />
-        Engine Hermes
+        Mesin
       </CardTitle>
       <Badge variant={installed ? 'default' : 'outline'} class={installed ? 'bg-success/15 text-success' : ''}>
         {data?.engine.status ?? '…'}
@@ -97,7 +108,11 @@ const progressPct = $derived(
 
   <CardContent class="flex flex-col gap-2">
     {#if data?.engine.version}
-      <p class="font-mono text-xs text-muted-foreground">{data.engine.version}</p>
+      <!-- Nama engine tidak ditampilkan ke user; hanya angka versi yang berguna
+           saat melapor masalah. Nama lengkap tetap tersedia di "Opsi lanjutan". -->
+      <p class="font-mono text-xs text-muted-foreground">
+        v{versiRingkas(data.engine.version)}
+      </p>
     {/if}
 
     {#if error}
@@ -124,7 +139,7 @@ const progressPct = $derived(
           </Button>
         </div>
       {:else if install.status === 'done'}
-        <p class="text-xs text-success">Hermes terpasang.</p>
+        <p class="text-xs text-success">Mesin terpasang.</p>
       {:else if install.status === 'error'}
         <p class="text-xs text-destructive">{install.message}</p>
         {#if install.failedStage}
@@ -140,14 +155,15 @@ const progressPct = $derived(
         <p class="flex items-center gap-1.5 text-xs text-success">
           <Check class="size-3.5" /> Siap dipakai
         </p>
-        <p class="text-xs text-muted-foreground">
-          Lokasi: <code class="break-all">{data.engine.binaryPath}</code>
-        </p>
         <details class="text-xs text-muted-foreground">
           <summary class="cursor-pointer select-none">Opsi lanjutan</summary>
           <p class="mt-1.5">
-            Aplikasi bisa memasang salinan Hermes sendiri di folder datanya. Berguna bila
-            kamu ingin versi terpisah dari Hermes yang sudah ada di sistem. Instalasi
+            Lokasi mesin: <code class="break-all">{data.engine.binaryPath}</code>
+          </p>
+          <p class="mt-1.5">{namaEngine(data.engine.version)}</p>
+          <p class="mt-1.5">
+            Sentry Bot bisa memasang salinan mesin sendiri di folder datanya. Berguna bila
+            kamu ingin versi terpisah dari yang sudah ada di sistem. Instalasi
             pribadimu tidak diubah.
           </p>
           <Button
@@ -162,10 +178,10 @@ const progressPct = $derived(
         </details>
       {:else}
         <p class="text-xs text-muted-foreground">
-          Hermes belum terpasang. Installer resmi dijalankan di folder data aplikasi.
+          Mesin belum terpasang. Pemasangan dijalankan di folder data aplikasi.
         </p>
         <Button size="sm" class="self-start" onclick={() => void start()} disabled={busy}>
-          {busy ? 'Memulai…' : 'install hermes'}
+          {busy ? 'Memulai…' : 'Pasang mesin'}
         </Button>
       {/if}
     {/if}

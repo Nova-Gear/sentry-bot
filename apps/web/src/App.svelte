@@ -91,7 +91,7 @@ function jalankanCommand(perintah: string): void {
       // pada 40% penuh, sasaran 20%, menjaga 20 pesan terakhir). Aplikasi ini
       // tidak punya mekanisme compact sendiri.
       pesanSistem =
-        'Pemadatan konteks dilakukan otomatis oleh hermes. Atur lewat ~/.hermes/config.yaml bagian compression.';
+        'Pemadatan konteks berjalan otomatis saat percakapan makin panjang.';
       break;
     case '/models':
       showSettings = true;

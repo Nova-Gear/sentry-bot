@@ -164,7 +164,7 @@ import { labelProvider } from '../providers.ts';
         {/if}
         <p class="text-xs text-muted-foreground">
           Memilih provider membuka halamannya di browser, lalu masukkan kode yang
-          ditampilkan. Kredensial disimpan oleh Hermes.
+          ditampilkan. Kredensial disimpan di mesin lokal.
         </p>
         <div class="flex flex-wrap gap-1.5">
           {#each data.providers as provider (provider)}

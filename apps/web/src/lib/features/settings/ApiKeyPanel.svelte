@@ -201,7 +201,7 @@ async function submit(event: SubmitEvent): Promise<void> {
         <p class="text-xs text-muted-foreground">
           Kunci saat ini berasal dari {aktif.apiKeySource === 'env'
             ? 'variabel lingkungan'
-            : 'file .env hermes'}, bukan dari keychain aplikasi. Hapus di sana bila ingin
+            : 'file .env mesin'}, bukan dari keychain aplikasi. Hapus di sana bila ingin
           memakai kunci lain.
         </p>
       {/if}

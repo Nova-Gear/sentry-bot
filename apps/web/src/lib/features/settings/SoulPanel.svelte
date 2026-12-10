@@ -100,9 +100,12 @@
   </CardHeader>
   <CardContent class="flex flex-col gap-3">
     <p class="text-xs text-muted-foreground">
-      Persona dibaca langsung oleh hermes saat menyusun prompt, bukan disimpan aplikasi.
+      Persona dipakai langsung oleh model saat menyusun jawaban.
+      <!-- Path lengkap disembunyikan di detail: user cukup tahu nama berkasnya. -->
       {#if path.length > 0}
-        <span class="block break-all font-mono text-[11px] opacity-70">{path}</span>
+        <span class="block text-[11px] opacity-70">
+          disimpan sebagai <span class="font-mono">SOUL.md</span>
+        </span>
       {/if}
     </p>
 
