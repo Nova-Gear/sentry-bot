@@ -28,7 +28,6 @@ import { resolveApiKey } from '../store/credentials.ts';
 import { personaInstructions } from '../store/persona-store.ts';
 import { appendMessage, getSession, saveSession } from '../store/session-store.ts';
 import { runViaCli } from '../agent/agent-cli.ts';
-import { autoCompact } from '../agent/auto-compact.ts';
 import { instruksiPermissions, toolsetDariPermissions } from '../agent/agent-permissions.ts';
 import { instruksiPlugins } from '../store/plugin-store.ts';
 import { instruksiSkills } from '../store/skill-store.ts';
@@ -643,24 +642,11 @@ export async function handleSendChat(
     return;
   }
 
-  // Auto-compact: ringkas konteks bila hampir penuh SEBELUM turn ini dikirim,
-  // supaya percakapan panjang tidak gagal karena melebihi batas model.
-  // Dibungkus try: kegagalan ringkasan tidak boleh menghalangi turn, dan tidak
-  // boleh meninggalkan lock `busy` (autoCompact sendiri tidak pernah melempar).
-  const kompak = await autoCompact(sessionId).catch(() => ({ terjadi: false, pesan: undefined }));
-  if (kompak.pesan !== undefined) {
-    const item = {
-      id: `compact-${Date.now()}`,
-      kind: 'task' as const,
-      title: kompak.terjadi ? 'auto-compact' : 'auto-compact gagal',
-      detail: kompak.pesan,
-      status: (kompak.terjadi ? 'ok' : 'error') as 'ok' | 'error',
-      at: Date.now(),
-    };
-    // Disimpan juga agar tetap terlihat setelah reload.
-    recordActivity(sessionId, item);
-    broadcast({ type: 'activity', sessionId, item });
-  }
+  // Pemadatan konteks adalah urusan hermes (`compression` di config: mulai
+  // pada 40% penuh, sasaran 20%, menjaga 20 pesan terakhir). Ini sebelumnya
+  // diimplementasikan ulang di sini dan tidak pernah berfungsi: selama hermes
+  // memegang riwayat lewat `--resume`, memotong pesan di sisi kita tidak
+  // mengurangi satu token pun yang dikirim ke model.
 
   const userId = crypto.randomUUID();
   const assistantId = crypto.randomUUID();

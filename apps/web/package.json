@@ -13,7 +13,8 @@
     "@sentry-bot/shared-types": "workspace:*",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
-    "bits-ui": "^2.22.0"
+    "bits-ui": "^2.22.0",
+    "marked": "18.0.11"
   },
   "devDependencies": {
     "@internationalized/date": "^3.12.0",

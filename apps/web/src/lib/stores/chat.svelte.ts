@@ -285,28 +285,6 @@ export async function sendMessage(
 }
 
 /**
- * Ringkas percakapan (slash command `/compact`).
- *
- * Server membuat ringkasan dengan model aktif lalu mengganti riwayat lama.
- * Daftar sesi di sidebar dimuat ulang karena jumlah pesan berubah.
- */
-export async function compactSession(): Promise<void> {
-  if (busy) {
-    throw new Error('Tunggu balasan selesai dulu');
-  }
-  if (activeId === null) {
-    throw new Error('Belum ada chat aktif');
-  }
-  const hasil = await apiPost<{ session: string }, { ringkasan: string; dipangkas: number }>(
-    '/api/session/compact',
-    { session: activeId },
-  );
-  await loadSessionMessages(activeId);
-  await refreshSessions();
-  return hasil as never;
-}
-
-/**
  * Batalkan turn terakhir (`/undo`).
  *
  * Server memangkas pesan user terakhir beserta jawabannya dan menyimpannya

@@ -49,7 +49,6 @@ import { appConfig, refreshConfig, watchGateway } from './lib/stores/app-config.
 import {
   chat,
   clearError,
-  compactSession,
   deleteSession,
   jalankanShell,
   redoLastTurn,
@@ -90,14 +89,11 @@ function jalankanCommand(perintah: string): void {
       showNewChat = true;
       break;
     case '/compact':
-      void compactSession()
-        .then((h) => {
-          pesanSistem =
-            h && typeof h === 'object' && 'dipangkas' in h
-              ? `Percakapan diringkas (${String(h.dipangkas)} pesan lama diganti ringkasan).`
-              : 'Percakapan diringkas.';
-        })
-        .catch((c: unknown) => (pesanSistem = c instanceof Error ? c.message : 'Gagal meringkas'));
+      // Pemadatan konteks milik hermes (`compression` di config.yaml: mulai
+      // pada 40% penuh, sasaran 20%, menjaga 20 pesan terakhir). Aplikasi ini
+      // tidak punya mekanisme compact sendiri.
+      pesanSistem =
+        'Pemadatan konteks dilakukan otomatis oleh hermes. Atur lewat ~/.hermes/config.yaml bagian compression.';
       break;
     case '/models':
       showSettings = true;

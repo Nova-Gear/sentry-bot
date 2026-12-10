@@ -245,12 +245,16 @@ n2 = len(req("GET", f"/api/session?id={sid}").get("data", {}).get("messages", []
 cek("undo mengurangi pesan", n1 < n0, f"{n0}->{n1}")
 cek("redo mengembalikan", n2 == n0, f"{n1}->{n2}")
 
-# ── 13. Compact ──
-print("\n[13] COMPACT")
+# ── 13. Compact: milik hermes, bukan aplikasi ──
+print("\n[13] COMPACT (HERMES)")
+# Pemadatan konteks adalah fitur hermes (`compression` di config.yaml:
+# mulai 40% penuh, sasaran 20%, menjaga 20 pesan terakhir). Aplikasi tidak
+# punya mekanisme compact sendiri, jadi endpoint lamanya harus hilang dan
+# riwayat TIDAK boleh dipangkas oleh aplikasi.
 cp = req("POST", "/api/session/compact", {"session": sid})
-cek("compact berhasil", cp.get("ok"), str(cp.get("error"))[:60])
+cek("endpoint compact lokal sudah dihapus", not cp.get("ok"), str(cp.get("error"))[:60])
 n3 = len(req("GET", f"/api/session?id={sid}").get("data", {}).get("messages", []))
-cek("riwayat dipangkas", n3 < n2, f"{n2}->{n3}")
+cek("riwayat tidak dipangkas aplikasi", n3 == n2, f"{n2}->{n3}")
 
 # ── 14. Workdir dikunci ──
 print("\n[14] KUNCI FOLDER")

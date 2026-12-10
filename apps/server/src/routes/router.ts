@@ -14,7 +14,6 @@ import { isBusy } from '../ws/chat-dispatcher.ts';
 import * as agentCustomRoute from './agent-custom-route.ts';
 import * as agentRoute from './agent-route.ts';
 import * as apiKeyRoute from './apikey-route.ts';
-import * as compactRoute from './compact-route.ts';
 import * as folderRoute from './folder-route.ts';
 import { getConfig } from './config-route.ts';
 import * as fileRoute from './file-route.ts';
@@ -64,11 +63,6 @@ const routes: readonly Route[] = [
   { method: 'POST', path: '/api/session', handler: () => sessionRoute.create() },
   { method: 'POST', path: '/api/session/undo', handler: (_request, url) => sessionRoute.undo(url) },
   { method: 'POST', path: '/api/session/redo', handler: (_request, url) => sessionRoute.redo(url) },
-  {
-    method: 'POST',
-    path: '/api/session/compact',
-    handler: (request) => compactRoute.compact(request),
-  },
   {
     method: 'POST',
     path: '/api/session/activate',
