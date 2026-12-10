@@ -26,6 +26,10 @@ dan cache agar sidebar tetap hidup saat gateway mati.
 [`DESIGN.md`](./DESIGN.md), [`LAYOUT.md`](./LAYOUT.md), dan
 [`COMPONENTS.md`](./COMPONENTS.md). Tidak ada kiblat kedua.
 
+**Kalau hermes tidak menyediakan datanya → fitur di-skip dan dicatat di
+[`GAP.md`](./GAP.md).** Dilarang mengarang data, menurunkannya dari field lain,
+atau menyimpan salinannya di aplikasi supaya UI "terlihat lengkap".
+
 1. **Sumber, bukan ingatan.** Komponen UI wajib diambil dari berkas OpenCode
    yang nyata. Dilarang menulis dari "pemahaman tampilan". Sebelum menulis kode,
    sebutkan: berkas sumber, markup yang diambil, CSS yang diambil.
@@ -92,6 +96,7 @@ python3 scripts/e2e-test.py
 | `DESIGN.md` | token warna, tipografi, ukuran tombol, definisi "selesai" UI |
 | `LAYOUT.md` | struktur layout OpenCode (sidebar, timeline, composer, header) |
 | `COMPONENTS.md` | daftar komponen OpenCode yang bisa dipakai ulang + ukurannya |
+| `GAP.md` | fitur OpenCode yang di-skip karena hermes tidak menyediakan datanya |
 
 ## Yang sudah dihapus — jangan dihidupkan lagi
 
