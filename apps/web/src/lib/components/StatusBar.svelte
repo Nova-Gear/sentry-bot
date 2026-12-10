@@ -1,35 +1,76 @@
 <script lang="ts">
+import type { ChatMessage } from '@sentry-bot/shared-types';
 import { cn } from '$lib/utils';
 import { appConfig } from '../stores/app-config.svelte.ts';
-import { chat } from '../stores/chat.svelte.ts';
+
+interface Props {
+  /**
+   * Pesan sesi aktif. Dikirim sebagai prop, bukan dibaca lewat getter store:
+   * getter tidak selalu memicu reaksi komponen, sehingga indikator konteks
+   * sempat selalu menampilkan "0.0% terpakai".
+   */
+  messages?: readonly ChatMessage[];
+}
+
+let { messages = [] }: Props = $props();
 
 const dot = (ok: boolean) => (ok ? 'bg-success' : 'bg-destructive');
 
-/** Sisa konteks berdasarkan token pesan terakhir (null bila belum diketahui). */
+/**
+ * Perkiraan token yang benar-benar dikirim ke model untuk percakapan ini.
+ *
+ * `tokensUsed` TIDAK dipakai: nilainya token kumulatif sepanjang sesi (bisa
+ * 120.963 padahal jawabannya 448 karakter), sehingga status bar menampilkan
+ * "928K/1.0M" padahal konteks sebenarnya ~2K. Ukuran dihitung dari isi pesan,
+ * sama seperti perbaikan pada auto-compact (rasio 4 karakter/token).
+ */
+const tokenTerpakai = $derived.by(() => {
+  if (messages.length === 0) return 0;
+  const karakter = messages.reduce(
+    (n, m) =>
+      n +
+      m.blocks.reduce(
+        (t, b) => t + (b.type === 'text' ? b.text.length : b.type === 'code' ? b.code.length : 0),
+        0,
+      ),
+    0,
+  );
+  return Math.ceil(karakter / 4);
+});
+
+/** Sisa konteks (null bila batas model belum diketahui). */
 const sisaKonteks = $derived.by(() => {
   const total = appConfig.value?.model.contextWindow;
   if (total === undefined || total <= 0) return null;
-  const terakhir = [...chat.messages].reverse().find((m) => typeof m.tokensUsed === 'number');
-  if (terakhir?.tokensUsed === undefined) return null;
-  return Math.max(0, total - terakhir.tokensUsed);
+  return Math.max(0, total - tokenTerpakai);
 });
 
 /** Persentase konteks terpakai (0–100). */
 const persenTerpakai = $derived.by(() => {
   const total = appConfig.value?.model.contextWindow;
   if (total === undefined || total <= 0 || sisaKonteks === null) return null;
-  return Math.min(100, Math.max(0, ((total - sisaKonteks) / total) * 100));
+  return Math.min(100, Math.max(0, (tokenTerpakai / total) * 100));
 });
 
 /**
- * Ringkas angka konteks: 1048576 -> "1.0M", 128000 -> "128K".
- * Ditampilkan agar user tahu batas konteks model seperti di harness lain.
+ * Ringkas angka konteks: 1048576 -> "1M", 128000 -> "128K".
+ *
+ * Untuk angka KECIL dipakai nilai persis, karena pembulatan membuat "sisa 1.9K
+ * dari 1M" tampil menyesatkan sebagai "1M" — dulu status bar menampilkan
+ * "1.0M/1.0M" sampai persen kecil tidak terlihat sama sekali.
  */
 function ringkas(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`;
   if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
   return String(n);
 }
+
+/** Tampilkan sebagai "terpakai"/"batas" agar jelas mana yang dimaksud. */
+const labelKonteks = $derived.by(() => {
+  const total = appConfig.value?.model.contextWindow;
+  if (total === undefined || total <= 0) return '';
+  return `${ringkas(tokenTerpakai)}/${ringkas(total)}`;
+});
 </script>
 
 <footer
@@ -64,7 +105,7 @@ function ringkas(n: number): string {
         class="ml-auto flex items-center gap-1.5"
         title={persenTerpakai === null
           ? `Batas konteks ${ringkas(appConfig.value.model.contextWindow)} token`
-          : `${persenTerpakai.toFixed(1)}% terpakai · sisa ${ringkas(sisaKonteks ?? 0)} dari ${ringkas(appConfig.value.model.contextWindow)} token`}
+          : `${persenTerpakai.toFixed(1)}% terpakai · ±${tokenTerpakai.toLocaleString('id-ID')} dari ${appConfig.value.model.contextWindow.toLocaleString('id-ID')} token`}
         aria-label={persenTerpakai === null
           ? 'batas konteks'
           : `konteks terpakai ${Math.round(persenTerpakai)} persen`}
@@ -83,11 +124,7 @@ function ringkas(n: number): string {
             stroke-dasharray={`${Math.max(persenTerpakai === null ? 0 : 0.6, (persenTerpakai ?? 0) * 0.377)} 37.7`}
           />
         </svg>
-        {#if sisaKonteks !== null}
-          {ringkas(sisaKonteks)}/{ringkas(appConfig.value.model.contextWindow)}
-        {:else}
-          {ringkas(appConfig.value.model.contextWindow)}
-        {/if}
+        {labelKonteks}
       </span>
     {/if}
   {/if}

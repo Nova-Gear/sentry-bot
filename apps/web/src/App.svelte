@@ -238,7 +238,7 @@ onMount(() => {
       </section>
       <!-- Status bar berada DI DALAM Sidebar.Inset (kolom konten, bukan selebar
            layar) sehingga sidebar di kiri tetap penuh dan tidak tertutup. -->
-      <StatusBar />
+      <StatusBar messages={chat.messages} />
     </Sidebar.Inset>
   </Sidebar.Provider>
 
