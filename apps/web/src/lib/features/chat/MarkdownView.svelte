@@ -6,7 +6,7 @@
    * sebagai karakter mentah. Semua elemen di sini dirender Svelte (bukan HTML
    * string), jadi isi jawaban tidak pernah dieksekusi sebagai HTML.
    */
-  import { parseInline, parseMarkdown, type InlineSpan } from './markdown.ts';
+  import { parseInline, parseMarkdown, rapikanStreaming, type InlineSpan } from './markdown.ts';
 
   interface Props {
     text: string;
@@ -14,7 +14,9 @@
 
   let { text }: Props = $props();
 
-  const blocks = $derived(parseMarkdown(text));
+  // Selama streaming, sintaks yang belum lengkap (mis. `**bera`) dipotong agar
+  // bintang mentah tidak tampil sekilas lalu berubah.
+  const blocks = $derived(parseMarkdown(rapikanStreaming(text)));
 </script>
 
 {#snippet butir(teks: string, depth: number)}

@@ -95,6 +95,43 @@ export function parseInline(text: string): readonly InlineSpan[] {
   return spans;
 }
 
+/**
+ * Rapikan sintaks yang belum lengkap selama streaming.
+ *
+ * Teks tumbuh per potongan token, sehingga `**bera` atau `` `kod `` sempat
+ * dikirim tanpa penutupnya. Tanpa ini, bintang dan backtick mentah tampil
+ * sekilas lalu berubah saat penutupnya tiba — itulah kesan "kadang terformat,
+ * kadang tidak". Akhiran yang belum lengkap disembunyikan sampai utuh.
+ *
+ * ```` ``` ```` sengaja TIDAK disembunyikan karena pagar kode bisa multi-baris.
+ */
+export function rapikanStreaming(text: string): string {
+  let hasil = text;
+  // Ulangi agar potongan satu penanda tidak menyisakan masalah di penanda lain.
+  for (let putaran = 0; putaran < 3; putaran++) {
+    const sebelum = hasil;
+    hasil = potongPenandaMenggantung(hasil, '**');
+    hasil = potongPenandaMenggantung(hasil, '__');
+    hasil = potongPenandaMenggantung(hasil, '`');
+    if (hasil === sebelum) break;
+  }
+  return hasil;
+}
+
+/**
+ * Buang penanda terakhir bila jumlahnya ganjil (belum ditutup).
+ *
+ * Dipanggil dengan penanda UTUH (`**`, `__`, `` ` ``), bukan karakter tunggal,
+ * supaya `__tebal` yang belum ditutup memotong dari awal `__`, bukan dari `_`
+ * pertama (yang akan menyisakan satu garis bawah mentah).
+ */
+function potongPenandaMenggantung(text: string, penanda: string): string {
+  const jumlah = text.split(penanda).length - 1;
+  if (jumlah % 2 === 0) return text;
+  const posisi = text.lastIndexOf(penanda);
+  return posisi <= 0 ? text : text.slice(0, posisi);
+}
+
 /** Hitung kedalaman sub-butir dari indentasi (2 spasi = 1 tingkat). */
 function kedalaman(indentasi: number): number {
   return Math.min(3, Math.floor(indentasi / 2));
