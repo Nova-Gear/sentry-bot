@@ -213,15 +213,43 @@ export function parseMarkdown(source: string): readonly Block[] {
       continue;
     }
 
-    // ── butir daftar: "- ", "* ", "• ", atau "1. "
-    const butir = /^(\s*)(?:[-*•]|\d+[.)])\s+(.*)$/.exec(line);
-    if (butir !== null) {
+    // ── butir daftar: "- ", "* ", "• ", "1. "
+    //    `-` tanpa spasi hanya diterima bila isi baris langsung dibuka penanda
+    //    (** atau `), agar teks seperti "a-b" atau "--flag" tidak jadi daftar.
+    let isiButir: string | null = null;
+    let indentasi = 0;
+    const berbutir = /^(\s*)(?:[-*•]\s+|\d+[.)]\s+)(\S.*)$/.exec(line);
+    if (berbutir !== null) {
+      indentasi = (berbutir[1] ?? '').length;
+      isiButir = berbutir[2] ?? '';
+    } else {
+      const rapat = /^(\s*)[-*](\*\*|__|`)(.*)$/.exec(line);
+      if (rapat !== null) {
+        indentasi = (rapat[1] ?? '').length;
+        isiButir = `${rapat[2] ?? ''}${rapat[3] ?? ''}`;
+      }
+    }
+    if (isiButir !== null) {
       tutupParagraf();
-      const indentasi = (butir[1] ?? '').length;
       const ordered = /^\s*\d/.test(line);
       if (daftar !== null && daftar.ordered !== ordered) tutupDaftar();
       if (daftar === null) daftar = { ordered, items: [] };
-      daftar.items.push({ text: butir[2] ?? '', depth: kedalaman(indentasi) });
+      daftar.items.push({ text: isiButir, depth: kedalaman(indentasi) });
+      continue;
+    }
+
+    /**
+     * Butir TANPA penanda: model sering membalas sebagai baris
+     * `**Nama**: penjelasan` dipisah newline tanpa `-`. Bila dibiarkan, semua
+     * baris tergabung jadi satu paragraf dan hasilnya menempel tanpa spasi.
+     * Baris berlabel seperti itu diperlakukan sebagai butir daftar.
+     */
+    const label = /^\s*(\*\*|__)[^*_\n]+?\1\s*:/.test(line) || /^\s*`[^`]+`\s*:/.test(line);
+    if (label) {
+      tutupParagraf();
+      if (daftar !== null && daftar.ordered) tutupDaftar();
+      if (daftar === null) daftar = { ordered: false, items: [] };
+      daftar.items.push({ text: line.trim(), depth: 0 });
       continue;
     }
 
