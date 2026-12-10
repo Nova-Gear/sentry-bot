@@ -206,7 +206,7 @@ onMount(() => {
       {/if}
 
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ChatPanel messages={chat.messages} busy={chat.busy} />
+        <ChatPanel messages={chat.messages} busy={chat.busy} activity={chat.activity} />
         <ActivityPanel items={chat.activity} />
       </div>
 

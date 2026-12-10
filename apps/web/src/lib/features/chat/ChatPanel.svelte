@@ -1,14 +1,21 @@
 <script lang="ts">
-import type { ChatMessage } from '@sentry-bot/shared-types';
+import type { ActivityItem, ChatMessage } from '@sentry-bot/shared-types';
 import { cn } from '$lib/utils';
 
 interface Props {
   messages?: readonly ChatMessage[];
   busy?: boolean;
   emptyHint?: string;
+  /** Aktivitas turn berjalan; dipakai untuk status "sedang menjalankan …". */
+  activity?: readonly ActivityItem[];
 }
 
-let { messages = [], busy = false, emptyHint = 'mulai percakapan baru' }: Props = $props();
+let {
+  messages = [],
+  busy = false,
+  emptyHint = 'mulai percakapan baru',
+  activity = [],
+}: Props = $props();
 
 let viewport: HTMLDivElement | undefined = $state();
 let pinnedToBottom = true;
@@ -83,9 +90,16 @@ $effect(() => {
       {/if}
     {/each}
     {#if busy}
-      <p class="flex items-center gap-2 text-sm text-muted-foreground">
+      <!-- Status proses, bukan teks jawaban. Sebelumnya label ini selalu
+           "mengetik…" walau model belum mengirim satu kata pun (4+ detik
+           membaca konteks) atau sudah pindah ke pemanggilan tool. -->
+      <p class="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
         <span class="inline-block size-1.5 animate-pulse rounded-full bg-primary"></span>
-        mengetik…
+        {#if activity.some((item) => item.status === 'running')}
+          {activity.find((item) => item.status === 'running')?.title ?? 'menjalankan alat'}…
+        {:else}
+          sedang berpikir…
+        {/if}
       </p>
     {/if}
   {/if}
