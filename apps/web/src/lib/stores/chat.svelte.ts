@@ -244,8 +244,17 @@ async function loadSessionMessages(id: string): Promise<void> {
 export async function refreshSessions(): Promise<void> {
   const payload = await apiGet<SessionListPayload>('/api/sessions');
   sessions = [...payload.sessions];
+  // `activeId` milik KLIEN ini, bukan milik server.
+  //
+  // Sebelumnya nilai dari server menimpa pilihan lokal setiap kali daftar
+  // disegarkan. Karena server menyimpan SATU sesi aktif global, membuka chat di
+  // jendela lain membuat jendela ini berpindah sesi sendiri — dan pesan yang
+  // diketik di sini masuk ke chat jendela lain. Sekarang sesi aktif hanya
+  // berubah bila klien memilihnya.
   const previous = activeId;
-  activeId = payload.activeId;
+  if (activeId === null) {
+    activeId = payload.activeId;
+  }
 
   // Jaga-jaga: sesi aktif bisa saja sudah tidak ada (dihapus di proses lain,
   // atau data lama). Tanpa ini UI berulang kali meminta sesi yang hilang dan
@@ -329,7 +338,14 @@ export async function sendMessage(
     tungguKonfirmasi = { sessionId: sesiDikirim ?? '', resolve, reject, timeout };
   });
   try {
-    sendCommand({ type: 'send-chat', text: value, attachments: [...attachments] });
+    // Kirim sesi tujuan secara eksplisit: server tidak boleh menebak dari
+    // penunjuk global, karena jendela lain bisa mengubahnya.
+    sendCommand({
+      type: 'send-chat',
+      text: value,
+      attachments: [...attachments],
+      ...(sesiDikirim === null ? {} : { sessionId: sesiDikirim }),
+    });
   } catch (cause) {
     selesaikanKonfirmasi(null, cause instanceof Error ? cause.message : 'gagal mengirim pesan');
   }

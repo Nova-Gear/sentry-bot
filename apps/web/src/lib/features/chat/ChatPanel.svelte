@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { ActivityItem, ChatMessage } from '@sentry-bot/shared-types';
-import { Check, Copy } from '@lucide/svelte';
+import { Check, Copy, Paperclip } from '@lucide/svelte';
 import { Button } from '$lib/components/ui/button';
 import MarkdownView from './MarkdownView.svelte';
 import { cn } from '$lib/utils';
@@ -11,6 +11,8 @@ interface Props {
   emptyHint?: string;
   /** Aktivitas turn berjalan; dipakai untuk status "sedang menjalankan …". */
   activity?: readonly ActivityItem[];
+  /** Buka berkas lampiran di panel editor (dipanggil saat nama berkas diklik). */
+  onOpenFile?: (path: string) => void;
 }
 
 let {
@@ -18,6 +20,7 @@ let {
   busy = false,
   emptyHint = 'mulai percakapan baru',
   activity = [],
+  onOpenFile,
 }: Props = $props();
 
 let viewport: HTMLDivElement | undefined = $state();
@@ -111,8 +114,21 @@ $effect(() => {
               <pre class="mt-2 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs"><code
                   >{block.code}</code
                 ></pre>
-            {:else}
+            {:else if block.type === 'image'}
               <img class="max-w-full rounded-md" src={block.dataUri} alt={block.alt} loading="lazy" />
+            {:else if block.type === 'file'}
+              <!-- Berkas lampiran: sebelumnya hanya teks "[lampiran: nama]" yang
+                   tidak bisa diklik. Sekarang membuka berkas di panel editor. -->
+              <button
+                type="button"
+                class="mt-1 flex w-full items-center gap-2 rounded-md border border-border/60 bg-background/60 px-2 py-1.5 text-left text-xs hover:bg-muted"
+                title={block.path}
+                onclick={() => onOpenFile?.(block.path)}
+              >
+                <Paperclip class="size-3.5 shrink-0 text-muted-foreground" />
+                <span class="truncate font-medium">{block.name}</span>
+                <span class="ml-auto shrink-0 text-muted-foreground">buka</span>
+              </button>
             {/if}
           {/each}
         </article>

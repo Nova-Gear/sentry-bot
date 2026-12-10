@@ -43,14 +43,13 @@ $effect(() => {
 </script>
 
 <section class="flex max-h-[240px] flex-col border-t border-border/70 bg-muted/20">
-  <header class="flex items-center gap-2 border-b border-border/70 px-3 py-1.5">
-    <span class="flex-1 truncate font-mono text-xs text-muted-foreground">{path}</span>
-    {#if result}
+  {#if result}
+    <div class="flex items-center gap-2 border-b border-border/70 px-3 py-1">
+      <span class="text-xs text-muted-foreground">perubahan</span>
       <Badge variant="outline" class="font-mono text-xs text-success">+{result.stats.added}</Badge>
       <Badge variant="outline" class="font-mono text-xs text-destructive">−{result.stats.removed}</Badge>
-    {/if}
-    <!-- Tombol tutup disediakan Sheet.Content; jangan tambahkan X kedua. -->
-  </header>
+    </div>
+  {/if}
 
   {#if error}
     <p class="px-3 py-2 text-xs text-destructive">{error}</p>

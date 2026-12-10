@@ -5,7 +5,20 @@ export type MessageRole = 'user' | 'assistant' | 'system';
 export type ContentBlock =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'code'; readonly language: string; readonly code: string }
-  | { readonly type: 'image'; readonly dataUri: string; readonly alt: string };
+  | { readonly type: 'image'; readonly dataUri: string; readonly alt: string }
+  /**
+   * Berkas lampiran yang benar-benar tersimpan di server.
+   *
+   * Dulu lampiran hanya dicatat sebagai teks "[lampiran: nama.pdf]", sehingga
+   * nama berkas tidak bisa diklik dan file-nya tidak bisa dibuka dari chat.
+   */
+  | {
+      readonly type: 'file';
+      readonly path: string;
+      readonly name: string;
+      /** Ukuran byte bila diketahui. */
+      readonly size?: number;
+    };
 
 /** Satu pesan di dalam chat. */
 export interface ChatMessage {

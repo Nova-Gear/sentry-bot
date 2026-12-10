@@ -32,6 +32,8 @@ export interface CliRunOptions {
   readonly yolo: boolean;
   /** Toolset yang DILARANG (dari permissions agent kustom). */
   readonly dilarangToolsets?: readonly string[];
+  /** Path gambar lokal yang dilampirkan ke pertanyaan ini (`--image`). */
+  readonly gambar?: readonly string[];
   readonly signal?: AbortSignal;
   /** Dipanggil untuk setiap potongan teks jawaban. */
   readonly onDelta: (delta: string) => void;
@@ -132,6 +134,11 @@ export async function runViaCli(options: CliRunOptions): Promise<CliRunResult> {
   }
   if (options.yolo) {
     args.push('--yolo');
+  }
+  // Lampiran gambar: CLI hermes menerima `--image PATH` per pertanyaan. Format
+  // lain (dokumen) tidak didukung CLI; isinya disebut di prompt oleh pemanggil.
+  for (const gambar of options.gambar ?? []) {
+    args.push('--image', gambar);
   }
 
   const env: NodeJS.ProcessEnv = {

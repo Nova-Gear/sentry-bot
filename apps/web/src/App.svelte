@@ -16,6 +16,7 @@ import * as Sheet from '$lib/components/ui/sheet';
 import * as Sidebar from '$lib/components/ui/sidebar';
 import { Toaster } from '$lib/components/ui/sonner';
 import * as Tooltip from '$lib/components/ui/tooltip';
+import { FileText } from '@lucide/svelte';
 import StatusBar from './lib/components/StatusBar.svelte';
 import ActivityPanel from './lib/features/chat/ActivityPanel.svelte';
 import ApprovalDialog from './lib/features/chat/ApprovalDialog.svelte';
@@ -200,7 +201,12 @@ onMount(() => {
       {/if}
 
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ChatPanel messages={chat.messages} busy={chat.busy} activity={chat.activity} />
+        <ChatPanel
+          messages={chat.messages}
+          busy={chat.busy}
+          activity={chat.activity}
+          onOpenFile={(path) => (diffPath = path)}
+        />
         <ActivityPanel items={chat.activity} />
       </div>
 
@@ -314,10 +320,19 @@ onMount(() => {
       <Sheet.Title class="sr-only">editor file</Sheet.Title>
       <div class="flex min-h-0 flex-1 flex-col overflow-auto [&>*]:shrink-0">
         {#if diffPath !== null}
-          <FileEditor
-            path={diffPath}
-            onSaved={() => (fileRefresh += 1)}
-          />
+          <!-- Satu panel, satu judul berkas. Sebelumnya FileEditor dan DiffPanel
+               masing-masing menggambar header sendiri (path + tombol tutup),
+               sehingga terbaca seperti dua panel bertumpuk. -->
+          <div class="flex min-w-0 items-center gap-2 border-b border-border/70 bg-muted/30 px-3 py-2">
+            <FileText class="size-3.5 shrink-0 text-muted-foreground" />
+            <span class="min-w-0 flex-1 truncate font-mono text-xs" title={diffPath}>
+              {diffPath.split('/').pop() ?? diffPath}
+            </span>
+            <span class="shrink-0 font-mono text-[11px] text-muted-foreground"
+              >{diffPath.includes('/uploads/') ? 'lampiran' : 'berkas'}</span
+            >
+          </div>
+          <FileEditor path={diffPath} onSaved={() => (fileRefresh += 1)} />
           {#key fileRefresh}
             <DiffPanel path={diffPath} />
           {/key}

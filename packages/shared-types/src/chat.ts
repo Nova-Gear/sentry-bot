@@ -99,6 +99,14 @@ export interface WsSendChatRequest {
   readonly type: 'send-chat';
   readonly text: string;
   readonly attachments: readonly ChatAttachment[];
+  /**
+   * Sesi tujuan pesan ini.
+   *
+   * Wajib diisi klien. Sebelumnya server memakai satu "sesi aktif" global,
+   * sehingga bila ada lebih dari satu klien (dua jendela aplikasi), pesan dari
+   * satu klien masuk ke chat yang sedang dibuka klien lain.
+   */
+  readonly sessionId?: string;
 }
 
 export interface WsStopGenerationRequest {

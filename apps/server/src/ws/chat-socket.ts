@@ -76,5 +76,13 @@ export function onMessage(_socket: ServerWebSocket<SocketTag>, raw: string | Buf
     return;
   }
 
-  void handleSendChat(parsed.text, getActiveSessionId(), readAttachments(parsed.attachments));
+  // Sesi tujuan berasal dari PESAN, bukan dari penunjuk global. Dengan penunjuk
+  // global, dua jendela aplikasi saling menimpa: pesan user masuk ke chat yang
+  // sedang dibuka jendela lain. Fallback ke penunjuk global hanya untuk klien
+  // lama.
+  const tujuan =
+    typeof parsed.sessionId === 'string' && parsed.sessionId.length > 0
+      ? parsed.sessionId
+      : getActiveSessionId();
+  void handleSendChat(parsed.text, tujuan, readAttachments(parsed.attachments));
 }

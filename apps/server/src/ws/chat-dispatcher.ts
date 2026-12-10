@@ -496,6 +496,7 @@ async function runTurn(context: TurnContext, text: string): Promise<void> {
         maxTurns: context.config.maxTurns,
         yolo: context.config.approvalMode === 'yolo',
         dilarangToolsets: context.dilarangToolsets,
+        gambar: context.attachments.filter((a) => a.kind === 'image').map((a) => a.path),
         ...(currentAbort === null ? {} : { signal: currentAbort.signal }),
         onDelta: (delta) => {
           forward({ kind: 'text', delta });
@@ -613,11 +614,25 @@ export async function handleSendChat(
   // memegang riwayat lewat `--resume`, memotong pesan di sisi kita tidak
   // mengurangi satu token pun yang dikirim ke model.
 
+  // Berkas non-gambar tidak bisa dilampirkan lewat CLI hermes (`--image` hanya
+  // untuk gambar). Sebutkan path-nya di prompt agar model dapat membukanya
+  // dengan tool file; tanpa ini model hanya tahu nama berkasnya.
+  const berkasNonGambar = attachments.filter((a) => a.kind !== 'image');
+  const promptTeks =
+    berkasNonGambar.length === 0
+      ? text
+      : `${text}\n\nBerkas terlampir (buka dengan tool file bila perlu):\n${berkasNonGambar
+          .map((a) => `- ${a.name}: ${a.path}`)
+          .join('\n')}`;
+
   const userId = crypto.randomUUID();
   const assistantId = crypto.randomUUID();
+  // Simpan sebagai blok berkas (bukan teks "[lampiran: …]") agar UI bisa
+  // menampilkan nama yang bisa diklik dan membuka isinya.
   const attachmentBlocks: ContentBlock[] = attachments.map((item) => ({
-    type: 'text',
-    text: `[lampiran: ${item.name}]`,
+    type: 'file' as const,
+    path: item.path,
+    name: item.name,
   }));
 
   appendMessage(sessionId, {
@@ -653,7 +668,7 @@ export async function handleSendChat(
           workdirFor(sessionId),
         ),
       },
-      text,
+      promptTeks,
     );
   } catch (cause) {
     // runTurn sudah menangani error-nya sendiri; ini hanya jaring pengaman

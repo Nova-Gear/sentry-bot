@@ -79,15 +79,14 @@ $effect(() => {
 </script>
 
 <section class="flex max-h-[340px] flex-col border-t border-border/70">
-  <header class="flex items-center gap-2 border-b border-border/70 bg-muted/30 px-3 py-1.5">
-    <span class="flex-1 truncate font-mono text-xs text-muted-foreground">{path}</span>
-
+  <!-- Judul berkas digambar App (satu header untuk editor + diff). -->
+  <div class="flex items-center gap-2 border-b border-border/70 px-3 py-1">
     {#if truncated}
       <Badge variant="outline" class="text-xs text-primary">read-only</Badge>
     {:else if dirty}
       <Badge variant="outline" class="text-xs text-primary">Belum disimpan</Badge>
     {/if}
-
+    <span class="flex-1"></span>
     <Button
       size="sm"
       variant="secondary"
@@ -98,8 +97,7 @@ $effect(() => {
       <Save class="size-3.5" />
       {saving ? 'Menyimpan…' : 'simpan'}
     </Button>
-    <!-- Tombol tutup disediakan Sheet.Content; jangan tambahkan X kedua. -->
-  </header>
+  </div>
 
   {#if error}
     <p class="px-3 py-2 text-xs text-destructive">{error}</p>
