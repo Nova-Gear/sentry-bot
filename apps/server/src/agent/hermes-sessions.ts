@@ -215,3 +215,14 @@ export async function setPin(opsi: OpsiGateway, sessionId: string, pinned: boole
     throw new Error(`hermes ${res.status}: gagal mengubah pin sesi`);
   }
 }
+
+/** Detail satu sesi di hermes (biaya, token, jumlah tool). */
+export async function detailSesi(opsi: OpsiGateway, sessionId: string): Promise<SesiHermes | null> {
+  const res = await fetch(url(opsi.port, `/api/sessions/${encodeURIComponent(sessionId)}`), {
+    headers: headers(opsi.apiKey),
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!res.ok) return null;
+  const body = (await res.json()) as { session?: Record<string, unknown> };
+  return body.session === undefined ? null : keSesi(body.session);
+}

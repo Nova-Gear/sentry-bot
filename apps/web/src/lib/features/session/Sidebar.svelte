@@ -8,7 +8,7 @@
  *  2. Chat dikelompokkan per folder kerja (workdir) supaya "project" terlihat,
  *     sama seperti harness lain. Sesi tanpa workdir masuk grup "tanpa folder".
  */
-import { Folder, FolderTree, MessageSquare, Plus, TerminalSquare, Trash2 } from '@lucide/svelte';
+import { Folder, FolderTree, MessageSquare, Pin, Plus, TerminalSquare, Trash2 } from '@lucide/svelte';
 import type { SessionSummary } from '@sentry-bot/shared-types';
 import { Button } from '$lib/components/ui/button';
 import ConfirmDialog from '$lib/components/ui/confirm-dialog/confirm-dialog.svelte';

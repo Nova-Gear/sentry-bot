@@ -66,6 +66,31 @@ let showWizard = $state(false);
 let showNewChat = $state(false);
 /** Folder kerja sesi aktif (bukan default aplikasi) untuk saran `@file`. */
 let workdirAktif = $state<string | null>(null);
+/**
+ * Ringkasan sesi dari hermes: biaya, token, jumlah tool.
+ * Sumbernya `GET /api/session/hermes` (diteruskan dari /api/sessions/{id}).
+ */
+let infoSesi = $state<{
+  estimated_cost_usd?: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  tool_call_count?: number;
+} | null>(null);
+/** Ambil ringkasan sesi (biaya, token, tool) dari hermes. */
+async function muatInfoSesi(id: string): Promise<void> {
+  try {
+    const r = await fetch(`/api/session/hermes?id=${encodeURIComponent(id)}`, {
+      headers: { Accept: 'application/json' },
+    });
+    const b = (await r.json()) as { ok: boolean; data?: { hermesInfo?: typeof infoSesi } };
+    // Jangan timpa bila sesi sudah berganti saat permintaan berjalan.
+    if (chat.activeId !== id) return;
+    infoSesi = b.ok && b.data?.hermesInfo ? b.data.hermesInfo : null;
+  } catch {
+    infoSesi = null;
+  }
+}
+
 $effect(() => {
   const id = chat.activeId;
   if (id === null) {
@@ -78,7 +103,9 @@ $effect(() => {
       workdirAktif = b.ok && b.data ? b.data.workdir : null;
     })
     .catch(() => (workdirAktif = null));
+  void muatInfoSesi(id);
 });
+
 let pesanSistem = $state<string | null>(null);
 
 /** Jalankan slash command dari composer. */
@@ -168,6 +195,20 @@ onMount(() => {
           <!-- Header sengaja minimal (pola OpenCode): hanya identitas sesi dan
                pengaturan. Mode/model/thinking ada di bawah composer, dekat
                tempat mengetik. -->
+          {#if infoSesi !== null}
+            <!-- Ringkasan sesi dari hermes (GAP.md §1): biaya & token. -->
+            <span
+              class="hidden shrink-0 items-center gap-2 font-mono text-[11px] text-muted-foreground @md:flex"
+              title={`${(infoSesi.output_tokens ?? 0).toLocaleString('id-ID')} token keluaran · ${infoSesi.tool_call_count ?? 0} tool call`}
+            >
+              {#if (infoSesi.estimated_cost_usd ?? 0) > 0}
+                <span>${(infoSesi.estimated_cost_usd ?? 0).toFixed(4)}</span>
+              {/if}
+              {#if (infoSesi.input_tokens ?? 0) > 0}
+                <span class="opacity-60">{(infoSesi.input_tokens ?? 0).toLocaleString('id-ID')}→{(infoSesi.output_tokens ?? 0).toLocaleString('id-ID')}</span>
+              {/if}
+            </span>
+          {/if}
           <ProjectPicker />
           <Tooltip.Provider>
             <Tooltip.Root>
