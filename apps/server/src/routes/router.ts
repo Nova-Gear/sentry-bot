@@ -22,6 +22,7 @@ import * as modelRoute from './model-route.ts';
 import * as oauthRoute from './oauth-route.ts';
 import { badRequest, notFound, ok } from './respond.ts';
 import * as sessionRoute from './session-route.ts';
+import * as soulRoute from './soul-route.ts';
 import * as shellRoute from './shell-route.ts';
 import * as testRoute from './test-connection-route.ts';
 import * as worktreeRoute from './worktree-route.ts';
@@ -59,6 +60,8 @@ const routes: readonly Route[] = [
     path: '/api/hermes/skills',
     handler: () => sessionRoute.hermesSkills(),
   },
+  { method: 'GET', path: '/api/soul', handler: () => soulRoute.get() },
+  { method: 'POST', path: '/api/soul', handler: (request) => soulRoute.simpan(request) },
   { method: 'GET', path: '/api/session', handler: (_request, url) => sessionRoute.detail(url) },
   {
     method: 'GET',

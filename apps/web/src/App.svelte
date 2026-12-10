@@ -39,6 +39,7 @@ import EnginePanel from './lib/features/settings/EnginePanel.svelte';
 import McpPanel from './lib/features/settings/McpPanel.svelte';
 import WorktreePanel from './lib/features/settings/WorktreePanel.svelte';
 import OAuthPanel from './lib/features/settings/OAuthPanel.svelte';
+import SoulPanel from './lib/features/settings/SoulPanel.svelte';
 import ThemePanel from './lib/features/settings/ThemePanel.svelte';
 import SetupWizard from './lib/features/setup/SetupWizard.svelte';
 import TerminalPanel from './lib/features/terminal/TerminalPanel.svelte';
@@ -281,6 +282,7 @@ onMount(() => {
 
         <section class="flex flex-col gap-3" aria-labelledby="grup-agent">
           <h2 id="grup-agent" class="text-sm font-semibold text-muted-foreground">Agent</h2>
+          <SoulPanel />
           <EnginePanel />
           <AgentPanel />
         </section>
