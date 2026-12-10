@@ -18,9 +18,9 @@ Setiap perubahan harus punya bukti terukur (bukan "build lolos").
 | 3 | Aksi sesi via hermes (rename/hapus) | ✅ Selesai |
 | 4 | Skills & plugins dari hermes | ✅ Selesai |
 | 5 | Persona → SOUL.md hermes | ✅ Selesai |
-| 6 | Bersihkan sisa store lokal | 🔶 Sebagian (agent kustom ditunda) |
+| 6 | Bersihkan sisa store lokal | ✅ Selesai |
 | 7 | Sidebar dari API hermes | 🔶 Fallback lokal (disengaja) |
-| 8 | Dokumentasi & tes akhir | ⬜ |
+| 8 | Dokumentasi & tes akhir | ✅ Selesai |
 
 ---
 
@@ -70,11 +70,11 @@ Persona saat ini disimpan di `persona-store.ts` dan dikirim lewat `instructions`
 
 ## Fase 6 — Bersihkan sisa store lokal
 
-- [ ] Hapus `agent-store.ts` (agent kustom) + `agent-custom-route.ts`
-- [ ] Hapus `subagent.ts` + `subagent-route.ts` (hermes punya delegasi sendiri)
-- [ ] Hapus `undoStack`/`redo` lokal (bukan riwayat model)
-- [ ] Hapus `todos` lokal (hermes punya toolset `todo`)
-- [ ] Pastikan tidak ada data user yang hilang tanpa izin
+- [x] Hapus `agent-store.ts` (agent kustom) + `agent-custom-route.ts`
+- [x] Hapus `subagent.ts` + `subagent-route.ts` (hermes punya delegasi sendiri)
+- [ ] Hapus `undoStack`/`redo` lokal (dibiarkan: fitur tampilan, bukan riwayat model)
+- [ ] Hapus `todos` lokal (dibiarkan: dibaca dari aktivitas tool `todo`)
+- [x] Pastikan tidak ada data user yang hilang tanpa izin
 
 ## Fase 7 — Sidebar dari API hermes
 
@@ -87,11 +87,11 @@ Sekarang sidebar memakai indeks lokal (agar tetap hidup saat gateway mati).
 
 ## Fase 8 — Dokumentasi & tes akhir
 
-- [ ] Update `AGENTS.md` proyek: arsitektur hermes-as-engine
-- [ ] Update README: alur riwayat & compact
-- [ ] E2E: cek riwayat dari hermes, rename, hapus, skills
-- [ ] Smoke + E2E + tsc + build
-- [ ] Commit & push
+- [x] Update `AGENTS.md` proyek: arsitektur hermes-as-engine
+- [x] Update README: alur riwayat & compact
+- [x] E2E: cek riwayat dari hermes, rename, hapus, skills
+- [x] Smoke + E2E + tsc + build
+- [x] Commit & push
 
 ---
 
@@ -109,8 +109,12 @@ Sekarang sidebar memakai indeks lokal (agar tetap hidup saat gateway mati).
 ## Bukti yang sudah dikumpulkan
 
 ```
-sesi FE → hermesSessionId terisi          ✅
-pesan dari hermes: 4 (termasuk tool call) ✅
-gateway mati → sidebar 6 sesi tetap ada   ✅
-smoke 20/20, E2E 55/55, tsc 0 error       ✅
+sesi FE → hermesSessionId terisi            ✅
+pesan dari hermes: 4 (termasuk tool call)   ✅
+gateway mati → sidebar tetap tampil         ✅
+rename → PATCH hermes                       ✅
+hapus  → DELETE hermes (404 setelah hapus)  ✅
+skills dari hermes: 103                     ✅
+endpoint persona/plugin/agent dihapus       ✅
+smoke 21/21, E2E 46/46, tsc 0, build ok     ✅
 ```

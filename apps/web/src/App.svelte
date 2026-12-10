@@ -22,7 +22,6 @@ import ApprovalDialog from './lib/features/chat/ApprovalDialog.svelte';
 import ChatPanel from './lib/features/chat/ChatPanel.svelte';
 import Composer from './lib/features/chat/Composer.svelte';
 import ModelPicker from './lib/features/chat/ModelPicker.svelte';
-import AgentPicker from './lib/features/chat/AgentPicker.svelte';
 import SkillPicker from './lib/features/chat/SkillPicker.svelte';
 import TodoPanel from './lib/features/chat/TodoPanel.svelte';
 import ModePicker from './lib/features/chat/ModePicker.svelte';
@@ -232,7 +231,6 @@ onMount(() => {
         onStop={() => stopGeneration()}
       >
         {#snippet controls()}
-          <AgentPicker />
           <SkillPicker />
           <ModePicker />
           <ModelPicker />

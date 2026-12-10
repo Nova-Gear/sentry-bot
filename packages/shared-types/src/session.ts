@@ -65,14 +65,14 @@ export interface SessionDetail {
   readonly hermesSessionId?: string;
   /** Folder kerja sesi ini (opsional; default dari config). */
   readonly workdir?: string;
-  /** Persona aktif untuk sesi ini (opsional). */
+  /**
+   * Persona aktif untuk sesi ini (opsional).
+   *
+   * Hanya penanda tampilan; isi SOUL sebenarnya milik hermes
+   * (`~/.hermes/SOUL.md`). Agent kustom, skill, dan plugin per-sesi tidak lagi
+   * disimpan: semuanya dikelola hermes.
+   */
   readonly personaId?: string;
-  /** Agent kustom aktif untuk sesi ini (opsional). */
-  readonly agentId?: string;
-  /** Skill yang diaktifkan untuk sesi ini. */
-  readonly skillIds?: readonly string[];
-  /** Plugin yang diaktifkan untuk sesi ini. */
-  readonly pluginIds?: readonly string[];
   /** Todo terakhir yang disusun agent (tool `todo_list`). */
   readonly todos?: readonly TodoItemSummary[];
   /**

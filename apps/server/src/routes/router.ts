@@ -11,7 +11,6 @@
 
 import { getGateway } from '../store/runtime.ts';
 import { isBusy } from '../ws/chat-dispatcher.ts';
-import * as agentCustomRoute from './agent-custom-route.ts';
 import * as agentRoute from './agent-route.ts';
 import * as apiKeyRoute from './apikey-route.ts';
 import * as folderRoute from './folder-route.ts';
@@ -24,7 +23,6 @@ import * as oauthRoute from './oauth-route.ts';
 import { badRequest, notFound, ok } from './respond.ts';
 import * as sessionRoute from './session-route.ts';
 import * as shellRoute from './shell-route.ts';
-import * as subagentRoute from './subagent-route.ts';
 import * as testRoute from './test-connection-route.ts';
 import * as worktreeRoute from './worktree-route.ts';
 import * as workspaceRoute from './workspace-route.ts';
@@ -125,22 +123,8 @@ const routes: readonly Route[] = [
     handler: (request, url) => worktreeRoute.buat(request, url),
   },
   { method: 'DELETE', path: '/api/worktree', handler: (_request, url) => worktreeRoute.hapus(url) },
-  { method: 'GET', path: '/api/subagents', handler: (_request, url) => subagentRoute.list(url) },
-  {
-    method: 'POST',
-    path: '/api/subagents/run',
-    handler: (request) => subagentRoute.jalankan(request),
-  },
   { method: 'GET', path: '/api/shell', handler: (_request, url) => shellRoute.info(url) },
   { method: 'POST', path: '/api/shell', handler: (request) => shellRoute.jalankan(request) },
-  { method: 'GET', path: '/api/agents', handler: (_request, url) => agentCustomRoute.list(url) },
-  { method: 'POST', path: '/api/agents', handler: (request) => agentCustomRoute.simpan(request) },
-  {
-    method: 'POST',
-    path: '/api/agents/active',
-    handler: (request, url) => agentCustomRoute.aktif(request, url),
-  },
-  { method: 'DELETE', path: '/api/agents', handler: (_request, url) => agentCustomRoute.hapus(url) },
   { method: 'POST', path: '/api/test-connection', handler: (request) => testRoute.test(request) },
   { method: 'GET', path: '/api/mcp', handler: () => mcpRoute.list() },
   { method: 'POST', path: '/api/mcp', handler: (request) => mcpRoute.add(request) },

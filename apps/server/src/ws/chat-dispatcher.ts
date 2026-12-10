@@ -27,8 +27,6 @@ import { loadConfig, type StoredConfig } from '../store/config-store.ts';
 import { resolveApiKey } from '../store/credentials.ts';
 import { appendMessage, getSession, saveSession } from '../store/session-store.ts';
 import { runViaCli } from '../agent/agent-cli.ts';
-import { instruksiPermissions, toolsetDariPermissions } from '../agent/agent-permissions.ts';
-import { getAgent } from '../store/agent-store.ts';
 import { workdirFor } from '../store/workdir-store.ts';
 import { broadcast } from './hub.ts';
 
@@ -138,27 +136,10 @@ function buildInstructions(
   personaId: string | undefined,
   mode: AgentMode,
   workdir: string | null,
-  agentId?: string,
-  skillIds: readonly string[] = [],
-  pluginIds: readonly string[] = [],
 ): string | null {
   const bagian: string[] = [KONFIGURASI_INSTRUCTION];
   // Skills dan plugins dikelola hermes (`hermes skills`, `hermes plugins`) dan
   // sudah aktif di sana; aplikasi tidak lagi menyimpan salinannya sendiri.
-  // System prompt agent kustom (kalau sesi memakai agent).
-  if (agentId !== undefined) {
-    const agent = getAgent(agentId, workdir);
-    if (agent !== null) {
-      if (agent.system.length > 0) {
-        bagian.push(agent.system);
-      }
-      // Tegaskan batasan tool ke agent (lapisan teks; lapisan keras = toolset).
-      const batas = instruksiPermissions(agent.permissions);
-      if (batas !== null) {
-        bagian.push(batas);
-      }
-    }
-  }
   const kerja = kerjaInstruction(workdir);
   if (kerja.length > 0) {
     bagian.push(kerja);
@@ -663,27 +644,13 @@ export async function handleSendChat(
         previousResponseId: checked.detail.hermesSessionId ?? null,
         attachments,
         workdir: workdirFor(sessionId),
-        dilarangToolsets: (() => {
-          const kerja = workdirFor(sessionId);
-          const ag = checked.detail.agentId;
-          const dilarangAgent =
-            ag === undefined
-              ? ([] as readonly string[])
-              : (() => {
-                  const def = getAgent(ag, kerja);
-                  return def === null ? [] : toolsetDariPermissions(def.permissions).dilarang;
-                })();
-          // Plugin boleh MEMINTA toolset tambahan, tetapi larangan agent tetap
-          // menang supaya batasan keamanan tidak bisa diakali plugin.
-          return dilarangAgent;
-        })(),
+        // Toolset diatur hermes (`-t` saat membuat sesi). Tidak ada lagi
+        // "agent kustom" di aplikasi: itu lapisan OpenCode, bukan konsep hermes.
+        dilarangToolsets: [],
         instructions: buildInstructions(
           checked.detail.personaId,
           loadConfig().agentMode,
           workdirFor(sessionId),
-          checked.detail.agentId,
-          checked.detail.skillIds ?? [],
-          checked.detail.pluginIds ?? [],
         ),
       },
       text,

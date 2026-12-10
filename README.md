@@ -38,17 +38,34 @@ UI / klien WebSocket
 | **Signing macOS**              | ✅     | ad-hoc penuh, `codesign --verify --deep` valid, sidecar smoke test    |
 | **Paket .dmg**                 | ✅     | 25 MB, app ter-sign di dalamnya, diuji jalan dari DMG                 |
 | **Editor file**                | ✅     | edit + simpan (`Cmd+S`), deteksi konflik, batas 2 MB                  |
-| **Persona / bots**             | ✅     | system prompt per-run; picker di UI, mengubah gaya jawaban model      |
+| **Persona (SOUL)**             | ✅     | dibaca dari `~/.hermes/SOUL.md`; aplikasi tidak menyimpan salinan     |
 | **MCP trust**                  | ✅     | `untrusted` wajib approval; default aplikasi = `untrusted`            |
 | **Diff viewer**                | ✅     | snapshot baseline + LCS, `+n/−n`                                      |
 
 ### Alur engine
 
+**Prinsip: hermes adalah sumber kebenaran.** Riwayat, konteks, pemadatan,
+tool, SOUL, skills, dan plugins semuanya milik hermes. Sentry Bot hanya
+menampilkan dan meneruskan perintah.
+
 1. `hermes gateway run` dijalankan sebagai proses anak dengan
    `API_SERVER_ENABLED=true` (`HERMES_HOME` = folder data aplikasi).
 2. Backend menunggu `/health` lalu menandai gateway `ready`.
-3. Tiap pesan → `POST /v1/responses` (`stream: true`).
-4. Event SSE dipetakan:
+3. Sesi baru → `hermes chat --oneshot --in <folder> --source oneshot`.
+   Folder per chat dibekukan hermes (`policy.cwd`) dan dipakai otomatis pada
+   `--resume` berikutnya; aplikasi tidak mengirim folder tiap turn.
+4. Turn berikutnya → `hermes chat --resume <session_id>`.
+5. Riwayat ditampilkan dari `GET /api/sessions/{id}/messages` hermes
+   (`/api/session/hermes`), termasuk tool call dan reasoning.
+6. Pemadatan konteks diatur hermes (`compression` di `config.yaml`:
+   ambang 40%, sasaran 20%, `protect_last_n: 20`). Aplikasi **tidak** punya
+   mekanisme compact sendiri.
+7. Skills dibaca dari `GET /v1/skills`; dikelola `hermes skills`.
+
+Saat gateway mati, daftar sesi dan riwayat tetap tampil dari cache lokal
+(indeks tampilan), keduanya ditandai agar tidak dikira data terbaru.
+
+Event SSE dipetakan:
    - `response.output_text.delta` → `assistant-delta`
    - `output_item.added` (`function_call`) → `activity` running
    - `output_item.added` (`function_call_output`) → `activity` ok

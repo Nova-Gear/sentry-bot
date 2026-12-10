@@ -143,21 +143,16 @@ cek("skill hermes terbaca", isinstance(data_sk.get("skills"), list))
 cek("persona lokal dihapus", not req("GET", "/api/personas").get("ok"))
 cek("plugin lokal dihapus", not req("GET", "/api/plugins").get("ok"))
 
-# ── 6. Agent kustom + permissions ──
-print("\n[6] AGENT KUSTOM & PERMISSIONS")
-ag = req("POST", "/api/agents", {
-    "id": "e2e-readonly", "description": "uji readonly", "mode": "primary",
-    "system": "Awali jawaban dengan READONLY.",
-    "permissions": [{"action": "edit", "resource": "*", "effect": "deny"}],
-})
-cek("agent dibuat", ag.get("ok"))
-sdir = os.path.join(TMP, "readonly")
-sid = sesi_baru(sdir)
-cek("agent dipilih", req("POST", f"/api/agents/active?session={sid}", {"agentId": "e2e-readonly"}).get("ok"))
-jawab = chat("buat file haram.txt berisi x")
-cek("agent readonly menolak menulis", not os.path.exists(os.path.join(sdir, "haram.txt")),
-    jawab.get("teks", "")[:60])
-cek("agent dihapus", req("DELETE", "/api/agents?name=e2e-readonly").get("ok"))
+# ── 6. Agent kustom & subagent dihapus ──
+print("\n[6] AGENT KUSTOM DIHAPUS")
+# "Agent kustom" adalah lapisan OpenCode, bukan konsep hermes. Toolset diatur
+# hermes lewat `-t` saat membuat sesi; aplikasi tidak menyimpannya sendiri.
+cek("endpoint /api/agents dihapus", not req("GET", "/api/agents").get("ok"))
+cek("endpoint /api/subagents dihapus", not req("GET", "/api/subagents").get("ok"))
+sid = sesi_baru(os.path.join(TMP, "tanpa-agent"))
+jawab = chat("balas satu kata: OK")
+cek("chat tetap berjalan tanpa agent kustom", "OK" in (jawab.get("teks") or "").upper(),
+    (jawab.get("teks") or "")[:40])
 
 # ── 7-8. Skill & plugin lokal sudah tidak ada ──
 print("\n[7] SUMBER SKILL HERMES")
@@ -168,23 +163,6 @@ cek("sesi punya hermesSessionId", bool(d.get("hermesSessionId")), str(d.get("her
 h = req("GET", f"/api/session/hermes?id={sid}").get("data", {})
 cek("riwayat dibaca dari hermes", isinstance(h.get("hermesMessages"), list))
 cek("riwayat hermes berisi pesan", len(h.get("hermesMessages") or []) > 0)
-
-# ── 9. Subagent ──
-print("\n[9] SUBAGENT")
-req("POST", "/api/agents", {"id": "e2e-sub", "description": "uji subagent", "mode": "subagent",
-                            "system": "Awali laporan dengan SUBE2E.",
-                            "permissions": [{"action": "edit", "resource": "*", "effect": "deny"}]})
-sid = sesi_baru(os.path.join(TMP, "sub"))
-subdir = os.path.join(TMP, "sub")
-os.makedirs(subdir, exist_ok=True)
-open(os.path.join(subdir, "data.txt"), "w").write("rahasia-sub")
-r = req("POST", "/api/subagents/run", {"session": sid, "agentId": "e2e-sub",
-                                       "tugas": "baca data.txt dan laporkan isinya"})
-cek("subagent berjalan", r.get("ok"), str(r.get("error"))[:60])
-cek("subagent mengembalikan laporan", "rahasia-sub" in str(r.get("data", {}).get("hasil", "")))
-cek("agent primary ditolak sbg subagent",
-    not req("POST", "/api/subagents/run", {"session": sid, "agentId": "reviewer", "tugas": "x"}).get("ok"))
-req("DELETE", "/api/agents?name=e2e-sub")
 
 # ── 10. Todo ──
 print("\n[10] TODO")

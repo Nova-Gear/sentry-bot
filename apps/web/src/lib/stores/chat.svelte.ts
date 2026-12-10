@@ -316,23 +316,6 @@ export async function redoLastTurn(): Promise<{ dikembalikan: number; total: num
 }
 
 /**
- * Jalankan agent subagent (`mode: subagent`) untuk tugas terpisah.
- * Hasilnya kembali sebagai laporan; riwayat induk tidak ikut terkirim ke anak.
- */
-export async function jalankanSubagent(
-  agentId: string,
-  tugas: string,
-): Promise<{ hasil: string; durasiMs: number }> {
-  if (activeId === null) throw new Error('Belum ada chat aktif');
-  const hasil = await apiPost<{ agentId: string; tugas: string }, { hasil: string; durasiMs: number }>(
-    '/api/subagents/run',
-    { session: activeId, agentId, tugas },
-  );
-  await refreshSessions();
-  return hasil;
-}
-
-/**
  * Jalankan `!perintah` di folder sesi (tanpa memanggil model).
  *
  * Hasilnya dikembalikan server sebagai pesan biasa; UI memuat ulang pesan agar
