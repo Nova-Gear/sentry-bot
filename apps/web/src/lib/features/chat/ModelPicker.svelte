@@ -46,7 +46,7 @@ onMount(() => {
 <DropdownMenu.Root>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}
-      <Button {...props} variant="ghost-faint" size="control" class="shrink-0 font-mono">
+      <Button {...props} variant="ghost-faint" size="pill" class="shrink-0 font-mono">
         {info?.active.model ?? 'model'}
         <ChevronDown class="size-3 opacity-60" />
       </Button>

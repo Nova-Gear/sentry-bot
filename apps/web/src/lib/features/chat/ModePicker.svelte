@@ -79,7 +79,7 @@ async function pilih(mode: 'build' | 'plan'): Promise<void> {
       <Button
         {...props}
         variant="ghost-faint"
-        size="control"
+        size="pill"
         class="shrink-0 {aktif === 'plan' ? 'bg-primary/10 text-primary' : ''}"
         aria-label="mode agent: {info.label}"
         title={error ?? info.ket}

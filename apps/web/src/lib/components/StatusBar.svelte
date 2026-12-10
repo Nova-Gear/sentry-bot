@@ -110,7 +110,12 @@ const labelKonteks = $derived.by(() => {
           ? 'batas konteks'
           : `konteks terpakai ${Math.round(persenTerpakai)} persen`}
       >
-        <svg viewBox="0 0 16 16" class="size-3.5 -rotate-90" aria-hidden="true">
+        <!-- progress-circle mengikuti OpenCode
+             (feedback/progress-circle/progress-circle.css):
+             diputar -90deg, trek = background-bg-layer-04,
+             isi = icon-icon-base, transisi stroke-dashoffset 0.35s.
+             Ambang peringatan tetap memakai warna state bila >60% / >85%. -->
+        <svg viewBox="0 0 16 16" class="block size-3.5" style="transform: rotate(-90deg)" aria-hidden="true">
           <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-25" />
           <circle
             cx="8"
@@ -120,7 +125,11 @@ const labelKonteks = $derived.by(() => {
             stroke="currentColor"
             stroke-width="2.5"
             stroke-linecap="round"
-            class={persenTerpakai !== null && persenTerpakai > 85 ? 'text-destructive' : persenTerpakai !== null && persenTerpakai > 60 ? 'text-amber-500' : 'text-primary'}
+            class={persenTerpakai !== null && persenTerpakai > 85
+              ? 'text-destructive transition-[stroke-dashoffset] duration-[350ms] ease-[cubic-bezier(0.65,0,0.35,1)]'
+              : persenTerpakai !== null && persenTerpakai > 60
+                ? 'text-amber-500 transition-[stroke-dashoffset] duration-[350ms] ease-[cubic-bezier(0.65,0,0.35,1)]'
+                : 'text-foreground transition-[stroke-dashoffset] duration-[350ms] ease-[cubic-bezier(0.65,0,0.35,1)]'}
             stroke-dasharray={`${Math.max(persenTerpakai === null ? 0 : 0.6, (persenTerpakai ?? 0) * 0.377)} 37.7`}
           />
         </svg>

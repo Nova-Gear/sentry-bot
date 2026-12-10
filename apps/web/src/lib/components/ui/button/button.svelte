@@ -42,6 +42,14 @@
 				 * Dipakai tombol salin pada blok kode dan pesan.
 				 */
 				"icon-copy": "size-5 rounded-[4px] border-0 p-0 [&_svg:not([class*='size-'])]:size-3",
+				/**
+				 * `pill`: kontrol di lintasan composer. Mengikuti OpenCode
+				 * `composer-lane.css` [data-composer-pill]:
+				 *   height 32px · padding-inline 10px · radius 8px
+				 *   gap 8px · font 13px/440 · elevation raised
+				 * Di perangkat sentuh tinggi naik ke 44px.
+				 */
+				pill: "h-8 gap-2 rounded-[8px] border-0 px-2.5 text-[13px] font-normal shadow-sm pointer-coarse:h-11 [&_svg:not([class*='size-'])]:size-3.5",
 			},
 		},
 		defaultVariants: {

@@ -82,7 +82,7 @@ const thinkingLabel = $derived(thinking ? THINKING_LABELS[thinking.active] : 'â€
 <DropdownMenu.Root>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}
-      <Button {...props} variant="ghost-faint" size="control" class="min-w-0 max-w-40 shrink-0" aria-label={`pengaturan model: ${modelLabel}`}>
+      <Button {...props} variant="ghost-faint" size="pill" class="min-w-0 max-w-40 shrink-0" aria-label={`pengaturan model: ${modelLabel}`}>
         <span class="truncate text-xs">{modelLabel}</span>
         <ChevronDown class="size-3 shrink-0 opacity-60" />
       </Button>

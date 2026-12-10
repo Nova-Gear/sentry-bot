@@ -153,13 +153,17 @@ $effect(() => {
       <!-- Status proses, bukan teks jawaban. Sebelumnya label ini selalu
            "mengetik…" walau model belum mengirim satu kata pun (4+ detik
            membaca konteks) atau sudah pindah ke pemanggilan tool. -->
-      <p class="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-        <span class="inline-block size-1.5 animate-pulse rounded-full bg-primary"></span>
-        {#if activity.some((item) => item.status === 'running')}
-          {activity.find((item) => item.status === 'running')?.title ?? 'menjalankan alat'}…
-        {:else}
-          sedang berpikir…
-        {/if}
+      <!-- Pola OpenCode `text-shimmer` (typography/text-shimmer.css):
+           sapuan gradien bergerak, bukan titik berdenyut. -->
+      <p class="flex items-center gap-2 text-[13px] leading-5" aria-live="polite">
+        <span class="inline-block size-1.5 rounded-full bg-primary"></span>
+        <span class="text-shimmer">
+          {#if activity.some((item) => item.status === 'running')}
+            {activity.find((item) => item.status === 'running')?.title ?? 'menjalankan alat'}…
+          {:else}
+            sedang berpikir…
+          {/if}
+        </span>
       </p>
     {/if}
   {/if}

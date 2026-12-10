@@ -314,12 +314,13 @@ $effect(() => {
     ></textarea>
   </div>
 
-  <!-- Footer: kontrol sesi di kiri (scroll horizontal), aksi di kanan. -->
-  <div class="flex h-11 shrink-0 items-center gap-1 px-2">
+  <!-- Footer: kontrol sesi di kiri (scroll horizontal), aksi di kanan.
+       Tinggi 44px, padding-x 8px, gap 2px — LAYOUT.md §5. -->
+  <div class="flex h-11 shrink-0 items-center gap-0.5 px-2">
     <Button
       variant="ghost-faint"
-      size="icon-sm"
-      class="shrink-0 rounded-[6px] border-0"
+      size="icon-copy"
+      class="shrink-0"
       aria-label="lampirkan file"
       title="Lampirkan file"
       onclick={() => fileInput?.click()}
@@ -336,15 +337,14 @@ $effect(() => {
     {/if}
     <div class="flex shrink-0 items-center">
       {#if busy}
-        <Button variant="destructive" size="control" class="gap-1.5" onclick={() => onStop?.()}>
+        <Button variant="destructive" size="pill" onclick={() => onStop?.()}>
           <Square class="size-3 fill-current" />
           Hentikan
         </Button>
       {:else}
         <Button
           type="submit"
-          size="control"
-          class="gap-1.5"
+          size="pill"
           title="Enter kirim · Shift+Enter baris baru · ! jalankan perintah · / perintah · @ berkas"
           disabled={uploading || (text.trim().length === 0 && pending.length === 0)}
         >

@@ -59,7 +59,7 @@
       <Button
         {...props}
         variant="ghost-faint"
-        size="control"
+        size="pill"
         class="max-w-32 shrink-0"
         aria-label="skill: {label}"
         title="Skill aktif di hermes"

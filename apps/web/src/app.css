@@ -213,6 +213,45 @@
  * terlihat saat fokus keyboard, dengan specificity lebih tinggi dari utility
  * `focus-visible:outline-none` milik komponen Button. */
 @layer utilities {
+  /**
+   * Sapuan shimmer untuk status berjalan — mengikuti OpenCode
+   * (packages/ui/src/typography/text-shimmer/text-shimmer.css):
+   * step 45ms, durasi 1200ms, lebar sapuan ~5.2ch,
+   * warna dasar "weak" dan puncak "strong".
+   */
+  .text-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--muted-foreground) 40%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 60%,
+      var(--muted-foreground) 100%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: text-shimmer-run 1200ms linear infinite;
+  }
+
+  @keyframes text-shimmer-run {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text-shimmer {
+      animation: none;
+      background: none;
+      color: var(--muted-foreground);
+    }
+  }
+
   /* Scrollbar disembunyikan saat baris kontrol digulir horizontal (pola OpenCode):
      kontrol tetap bisa diakses, tetapi tampilan tetap bersih. */
   .no-scrollbar {
