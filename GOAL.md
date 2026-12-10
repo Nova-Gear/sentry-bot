@@ -132,6 +132,12 @@ Semua di `GAP.md` §3 (B1–B15). Tidak ada ketergantungan engine.
 
 Butuh: tag `v*` baru dipush, atau `workflow_dispatch` di GitHub Actions.
 
+**Pemicu rilis otomatis:** commit harus dibuat dengan identitas yang terhubung
+ke akun GitHub pemilik repo. Commit ber-email lokal (mis.
+`dev@sentrybot.local`) membuat GitHub tidak mengenali penulisnya dan workflow
+menunggu persetujuan manual — run berhenti di status `queued` tanpa pernah
+mulai.
+
 ---
 
 ## 6. Definisi berhasil keseluruhan
