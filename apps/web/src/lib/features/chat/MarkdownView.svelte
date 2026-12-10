@@ -26,7 +26,7 @@
 {/snippet}
 
 {#snippet inline(spans: readonly InlineSpan[])}
-  {#each spans as span, i (i)}
+  {#each spans as span, si (si)}
     {#if span.kind === 'bold'}
       <strong class="font-semibold text-foreground">{span.text}</strong>
     {:else if span.kind === 'italic'}
@@ -43,7 +43,7 @@
 
 <!-- Blok dirender sebagai div, bukan p, agar tidak bersarang di dalam <p> ChatPanel. -->
 <div class="flex flex-col gap-2 whitespace-normal [&>p.font-semibold]:mt-2 [&>p.text-base]:mt-2">
-  {#each blocks as block, i (i)}
+  {#each blocks as block, bi (bi)}
     {#if block.kind === 'paragraph'}
       <p class="whitespace-pre-wrap">{@render inline(block.spans)}</p>
     {:else if block.kind === 'heading'}
@@ -59,13 +59,13 @@
     {:else if block.kind === 'list'}
       {#if block.ordered}
         <ol class="list-decimal space-y-1 pl-5">
-          {#each block.items as item, j (j)}
+          {#each block.items as item, ii (ii)}
             {@render butir(item.text, item.depth)}
           {/each}
         </ol>
       {:else}
         <ul class="list-disc space-y-1 pl-5">
-          {#each block.items as item, j (j)}
+          {#each block.items as item, ii (ii)}
             {@render butir(item.text, item.depth)}
           {/each}
         </ul>
