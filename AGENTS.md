@@ -20,6 +20,32 @@ Sentry Bot **bukan** harness agen. Ini klien desktop untuk `hermes-agent`.
 Aplikasi boleh menyimpan: indeks tampilan (id sesi ↔ judul), preferensi UI,
 dan cache agar sidebar tetap hidup saat gateway mati.
 
+## Aturan UI (mengikat, bukan saran)
+
+**Kiblat tunggal: `sst/opencode`.** Angka dan struktur ada di
+[`DESIGN.md`](./DESIGN.md) dan [`LAYOUT.md`](./LAYOUT.md). Tidak ada kiblat kedua.
+
+1. **Sumber, bukan ingatan.** Komponen UI wajib diambil dari berkas OpenCode
+   yang nyata. Dilarang menulis dari "pemahaman tampilan". Sebelum menulis kode,
+   sebutkan: berkas sumber, markup yang diambil, CSS yang diambil.
+2. **CSS apa adanya.** Angka (tinggi, radius, padding, gap, font) tidak boleh
+   diubah tanpa menyebutnya lebih dulu sebagai penyimpangan (§8 DESIGN.md).
+3. **Larangan `absolute`** untuk tombol yang di sumbernya bagian dari alur
+   (header, footer). Kesalahan nyata: tombol tutup menimpa judul panel.
+4. **Satu modul per sesi.** Dilarang menyentuh lebih dari satu modul UI, dan
+   dilarang mengubah komponen dasar bersama (`button`, `sheet`, `dialog`,
+   `sidebar`) untuk memperbaiki satu kasus.
+5. **Definisi selesai** (harus SEMUA, bukan sebagian): struktur sebanding
+   sumber · angka terukur = DESIGN.md · tumpang tindih elemen interaktif = 0 ·
+   tidak ada teks meluber · console error = 0 · **sudah dilihat** lewat
+   screenshot. Satu gagal = **belum selesai**, dilarang melapor selesai.
+6. **Dilarang menambah lapisan penilai lain** (skill UX, persona, heuristik,
+   ambang performa) sebagai pengganti perbandingan dengan sumber. Alat ukur yang
+   boleh: `tsc`, build, console, ukuran elemen — semuanya pembanding terhadap
+   angka OpenCode.
+7. **Jangan ulang perbaikan yang sama dua kali** tanpa menyebut apa yang salah
+   pada percobaan sebelumnya.
+
 ## Aturan kerja
 
 1. **Baca sumber hermes sebelum mendesain.** Kode hermes ada di
@@ -62,6 +88,8 @@ python3 scripts/e2e-test.py
 | `apps/server/src/routes/session-route.ts` | route sesi + `GET /api/session/hermes` |
 | `apps/web/src/lib/features/chat/MarkdownView.svelte` | render markdown (parser `marked`) |
 | `docs/ROADMAP-HERMES-ENGINE.md` | status migrasi ke hermes-as-engine |
+| `DESIGN.md` | token warna, tipografi, ukuran tombol, definisi "selesai" UI |
+| `LAYOUT.md` | struktur layout OpenCode (sidebar, timeline, composer, header) |
 
 ## Yang sudah dihapus — jangan dihidupkan lagi
 

@@ -166,7 +166,11 @@ function hapus(id: string, judul: string): void {
                           <span class="truncate">{session.title}</span>
                         </Sidebar.MenuButton>
                         <!-- Tombol hapus: sembunyi sampai item di-hover/di-fokus. -->
+                        <!-- showOnHover: tanpa ini tombol hapus SELALU tampil dan
+                             menimpa judul chat. Sidebar.MenuButton sudah menyediakan
+                             pr-8 untuk ruangnya saat muncul. -->
                         <Sidebar.MenuAction
+                          showOnHover
                           onclick={(e) => {
                             e.stopPropagation();
                             void hapus(session.id, session.title);
