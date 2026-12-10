@@ -30,11 +30,30 @@ export interface AutoCompactResult {
 }
 
 /**
+ * Perkirakan ukuran konteks percakapan dalam token.
+ *
+ * `tokensUsed` TIDAK dipakai: nilainya token kumulatif seluruh sesi (bisa
+ * 2,5 juta walau percakapan hanya belasan pesan), sehingga persentase konteks
+ * membengkak dan auto-compact menyala padahal konteksnya jauh dari penuh.
+ *
+ * Ukuran dihitung dari isi pesan yang akan dikirim ke model. Rasio kasar
+ * ~4 karakter per token untuk teks campuran Indonesia/Inggris.
+ */
+function perkiraanToken(session: { messages: readonly { blocks: readonly { type: string; text?: string }[] }[] }): number {
+  const karakter = session.messages.reduce(
+    (total, m) =>
+      total + m.blocks.reduce((t, b) => t + (b.type === 'text' ? (b.text ?? '').length : 0), 0),
+    0,
+  );
+  return Math.ceil(karakter / 4);
+}
+
+/**
  * Periksa dan jalankan auto-compact bila perlu.
  *
- * Pemakaian dihitung dari `tokensUsed` pesan terakhir (nilai total token turn
- * sebelumnya), dibandingkan dengan `contextWindow` model. Tidak pernah melempar:
- * kegagalan diringkas menjadi pesan agar turn utama tetap berjalan.
+ * Pemakaian dihitung dari ukuran isi percakapan, dibandingkan dengan
+ * `contextWindow` model. Tidak pernah melempar: kegagalan diringkas menjadi
+ * pesan agar turn utama tetap berjalan.
  */
 export async function autoCompact(sessionId: string): Promise<AutoCompactResult> {
   const session = getSession(sessionId);
@@ -49,9 +68,9 @@ export async function autoCompact(sessionId: string): Promise<AutoCompactResult>
     return { terjadi: false };
   }
 
-  const terakhir = [...session.messages].reverse().find((m) => typeof m.tokensUsed === 'number');
-  const terpakai = terakhir?.tokensUsed;
-  if (terpakai === undefined) {
+  // Ukuran konteks nyata = isi percakapan, bukan token kumulatif sesi.
+  const terpakai = perkiraanToken(session);
+  if (terpakai === 0) {
     return { terjadi: false };
   }
 
@@ -65,9 +84,6 @@ export async function autoCompact(sessionId: string): Promise<AutoCompactResult>
     return { terjadi: false };
   }
 
-  // `tokensUsed` adalah total token turn dan bisa melebihi contextWindow.
-  // Persentase dibatasi 100 agar pesan tidak menampilkan angka mustahil
-  // seperti "178% penuh".
   const persen = Math.min(100, (terpakai / contextWindow) * 100);
   if (persen < AMBANG_PERSEN) {
     return { terjadi: false };
@@ -80,7 +96,7 @@ export async function autoCompact(sessionId: string): Promise<AutoCompactResult>
       terjadi: true,
       sebelum: terpakai,
       sesudah: hasil.dipangkas,
-      pesan: `Konteks ${Math.round(persen)}% penuh — percakapan diringkas otomatis (${hasil.dipangkas} pesan).`,
+      pesan: `Konteks ${Math.round(persen)}% penuh (±${terpakai.toLocaleString('id-ID')} dari ${contextWindow.toLocaleString('id-ID')} token) — percakapan diringkas otomatis (${hasil.dipangkas} pesan).`,
     };
   } catch (cause) {
     return {
