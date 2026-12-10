@@ -23,7 +23,8 @@ dan cache agar sidebar tetap hidup saat gateway mati.
 ## Aturan UI (mengikat, bukan saran)
 
 **Kiblat tunggal: `sst/opencode`.** Angka dan struktur ada di
-[`DESIGN.md`](./DESIGN.md) dan [`LAYOUT.md`](./LAYOUT.md). Tidak ada kiblat kedua.
+[`DESIGN.md`](./DESIGN.md), [`LAYOUT.md`](./LAYOUT.md), dan
+[`COMPONENTS.md`](./COMPONENTS.md). Tidak ada kiblat kedua.
 
 1. **Sumber, bukan ingatan.** Komponen UI wajib diambil dari berkas OpenCode
    yang nyata. Dilarang menulis dari "pemahaman tampilan". Sebelum menulis kode,
@@ -90,6 +91,7 @@ python3 scripts/e2e-test.py
 | `docs/ROADMAP-HERMES-ENGINE.md` | status migrasi ke hermes-as-engine |
 | `DESIGN.md` | token warna, tipografi, ukuran tombol, definisi "selesai" UI |
 | `LAYOUT.md` | struktur layout OpenCode (sidebar, timeline, composer, header) |
+| `COMPONENTS.md` | daftar komponen OpenCode yang bisa dipakai ulang + ukurannya |
 
 ## Yang sudah dihapus — jangan dihidupkan lagi
 
