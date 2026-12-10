@@ -9,6 +9,12 @@
 			variant: {
 				default: "bg-primary text-primary-foreground hover:bg-primary/80",
 				outline: "border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground",
+				/**
+				 * `ghost-faint`: kontrol di dalam composer. Tanpa bingkai dan teks
+				 * redup, sama seperti `ghost-faint` di OpenCode
+				 * (packages/ui/src/actions/button/button.css).
+				 */
+				"ghost-faint": "bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground aria-expanded:bg-muted",
 				secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
 				ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
 				destructive: "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30",
@@ -23,6 +29,13 @@
 				"icon-xs": "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
 				"icon-sm": "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
 				"icon-lg": "size-9",
+				/**
+				 * Ukuran kontrol composer: tinggi 28px, radius 6px, font 13px,
+				 * padding 11px — persis `button-v2` size="normal" di OpenCode.
+				 */
+				control: "h-7 gap-1.5 rounded-[6px] border-0 px-[11px] text-[13px] font-medium [&_svg:not([class*='size-'])]:size-3.5",
+				/** Tombol kirim: sama tinggi dengan kotak ketik agar sejajar. */
+				submit: "h-10 gap-1.5 rounded-lg border-0 px-3 text-[13px] font-medium [&_svg:not([class*='size-'])]:size-3.5",
 			},
 		},
 		defaultVariants: {

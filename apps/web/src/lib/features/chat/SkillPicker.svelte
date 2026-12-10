@@ -58,9 +58,9 @@
     {#snippet child({ props })}
       <Button
         {...props}
-        variant="ghost"
-        size="sm"
-        class="max-w-32 shrink-0 gap-1.5 text-muted-foreground"
+        variant="ghost-faint"
+        size="control"
+        class="max-w-32 shrink-0"
         aria-label="skill: {label}"
         title="Skill aktif di hermes"
       >

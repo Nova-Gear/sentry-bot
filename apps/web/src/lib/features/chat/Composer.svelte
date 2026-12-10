@@ -286,7 +286,7 @@ $effect(() => {
     {#if busy}
       <!-- Tinggi disamakan dengan textarea (40px) agar baris input terlihat utuh;
            sebelumnya tombol 32px sehingga terlihat lebih pendek dari kotak ketik. -->
-      <Button variant="destructive" class="h-10 gap-1.5 px-3" onclick={() => onStop?.()}>
+      <Button variant="destructive" size="submit" onclick={() => onStop?.()}>
         <Square class="size-3.5 fill-current" />
         Hentikan
       </Button>
@@ -295,7 +295,7 @@ $effect(() => {
            baris tambahan membuat area mengetik terlihat berantakan. -->
       <Button
         type="submit"
-        class="h-10 gap-1.5 px-3"
+        size="submit"
         onclick={submit}
         title="Enter kirim · Shift+Enter baris baru · ! jalankan perintah · / perintah · @ berkas"
         disabled={uploading || (text.trim().length === 0 && pending.length === 0)}
@@ -314,9 +314,9 @@ $effect(() => {
   {#if controls}
     <div class="flex h-9 min-w-0 items-center gap-1">
       <Button
-        variant="ghost"
-        size="icon"
-        class="size-7 shrink-0 text-muted-foreground"
+        variant="ghost-faint"
+        size="icon-sm"
+        class="shrink-0 rounded-[6px] border-0 text-[13px]"
         aria-label="lampirkan file"
         title="Lampirkan file"
         onclick={() => fileInput?.click()}
