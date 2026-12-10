@@ -56,7 +56,23 @@ $effect(() => {
       {@const hasVisibleBlock = message.blocks.some(
         (block) => block.type !== 'text' || block.text.trim().length > 0,
       )}
-      {#if hasVisibleBlock}
+      {#if message.role === 'system'}
+        <!-- Ringkasan auto-compact. Dulu dirender seperti jawaban biasa, sehingga
+             terbaca sebagai balasan panjang dengan format berbeda dan terasa
+             "campur". Sekarang ditandai jelas sebagai ringkasan konteks. -->
+        <details class="rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-sm">
+          <summary class="cursor-pointer select-none text-xs font-medium text-muted-foreground">
+            Ringkasan percakapan sebelumnya
+          </summary>
+          <div class="mt-2 text-muted-foreground">
+            <MarkdownView text={message.blocks
+              .filter((b) => b.type === 'text')
+              .map((b) => (b.type === 'text' ? b.text : ''))
+              .join('')
+              .replace(/^\s*Ringkasan percakapan sebelumnya\s*:?\s*/i, '')} />
+          </div>
+        </details>
+      {:else if hasVisibleBlock}
         <article
           class={cn(
             'max-w-[72ch] rounded-lg bg-card px-4 py-2 break-words',

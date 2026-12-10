@@ -42,6 +42,46 @@ function appendDelta(messageId: string, delta: string): void {
   });
 }
 
+/**
+ * Ambil ulang pesan sesi aktif dari server setelah turn selesai.
+ *
+ * Selama streaming teks diakumulasi dari `delta`; potongan itu kadang tiba
+ * tanpa pemisah baris sehingga butir daftar tergabung di layar padahal data
+ * tersimpan benar. Setelah selesai, server punya teks final yang utuh.
+ *
+ * Hanya mengganti `messages` bila jumlahnya cocok, agar tidak menghapus pesan
+ * yang baru saja ditambahkan secara lokal.
+ */
+async function sinkronkanPesan(): Promise<void> {
+  const id = activeId;
+  if (id === null) return;
+  const detail = await apiGet<{ messages?: readonly ChatMessage[] }>(
+    `/api/session?id=${encodeURIComponent(id)}`,
+  );
+  if (activeId !== id) return;
+  const server = detail.messages ?? [];
+  if (server.length === 0) return;
+  // Cocokkan per-id, bukan jumlah: DOM bisa memuat pesan dari render lama.
+  // Server adalah sumber kebenaran untuk teks final setiap pesan.
+  const peta = new Map(server.map((m) => [m.id, m]));
+  messages = messages.map((lokal) => {
+    const segar = peta.get(lokal.id);
+    if (segar === undefined) return lokal;
+    const teksLama = lokal.blocks
+      .filter((b) => b.type === 'text')
+      .map((b) => (b.type === 'text' ? b.text : ''))
+      .join('');
+    const teksBaru = segar.blocks
+      .filter((b) => b.type === 'text')
+      .map((b) => (b.type === 'text' ? b.text : ''))
+      .join('');
+    return teksBaru === teksLama ? lokal : segar;
+  });
+  // Tambahkan pesan server yang belum ada di DOM.
+  const ada = new Set(messages.map((m) => m.id));
+  for (const m of server) if (!ada.has(m.id)) messages = [...messages, m];
+}
+
 function handleEvent(event: WsServerEvent): void {
   switch (event.type) {
     case 'ready':
@@ -103,6 +143,15 @@ function handleEvent(event: WsServerEvent): void {
       busy = false;
       // messageCount/sort di sidebar ikut berubah setelah jawaban selesai.
       void refreshSessions().catch(() => undefined);
+      /**
+       * Sinkronkan teks akhir dari server.
+       *
+       * Selama streaming teks diakumulasi dari potongan `delta`, dan potongan
+       * itu kadang tidak membawa pemisah baris sehingga beberapa butir daftar
+       * tergabung di tampilan walau data tersimpan sudah benar. Mengambil ulang
+       * pesan setelah selesai membuat tampilan sama persis dengan yang disimpan.
+       */
+      void sinkronkanPesan().catch(() => undefined);
       break;
     default:
       break;

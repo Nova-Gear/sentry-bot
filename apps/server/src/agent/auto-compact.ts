@@ -16,6 +16,12 @@ import { ringkasSesi } from '../routes/compact-route.ts';
  */
 const AMBANG_PERSEN = Number.parseInt(process.env['SENTRY_BOT_AUTO_COMPACT_AT'] ?? '85', 10) || 85;
 
+/** Jeda minimum antar auto-compact, supaya tidak menyala berulang tiap turn. */
+const JEDA_MS = 5 * 60_000;
+
+/** Jejak compact terakhir per sesi (in-memory, cukup untuk mencegah pengulangan). */
+const terakhirCompact = new Map<string, number>();
+
 export interface AutoCompactResult {
   readonly terjadi: boolean;
   readonly sebelum?: number;
@@ -36,6 +42,13 @@ export async function autoCompact(sessionId: string): Promise<AutoCompactResult>
     return { terjadi: false };
   }
 
+  // Setelah ringkasan, `tokensUsed` pada pesan yang tersisa masih milik turn
+  // lama yang besar. Tanpa jeda ini, auto-compact menyala di setiap turn.
+  const kapan = terakhirCompact.get(sessionId);
+  if (kapan !== undefined && Date.now() - kapan < JEDA_MS) {
+    return { terjadi: false };
+  }
+
   const terakhir = [...session.messages].reverse().find((m) => typeof m.tokensUsed === 'number');
   const terpakai = terakhir?.tokensUsed;
   if (terpakai === undefined) {
@@ -52,13 +65,17 @@ export async function autoCompact(sessionId: string): Promise<AutoCompactResult>
     return { terjadi: false };
   }
 
-  const persen = (terpakai / contextWindow) * 100;
+  // `tokensUsed` adalah total token turn dan bisa melebihi contextWindow.
+  // Persentase dibatasi 100 agar pesan tidak menampilkan angka mustahil
+  // seperti "178% penuh".
+  const persen = Math.min(100, (terpakai / contextWindow) * 100);
   if (persen < AMBANG_PERSEN) {
     return { terjadi: false };
   }
 
   try {
     const hasil = await ringkasSesi(sessionId);
+    terakhirCompact.set(sessionId, Date.now());
     return {
       terjadi: true,
       sebelum: terpakai,
