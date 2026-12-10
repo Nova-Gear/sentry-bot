@@ -1,5 +1,7 @@
 <script lang="ts">
 import type { ActivityItem, ChatMessage } from '@sentry-bot/shared-types';
+import { Check, Copy } from '@lucide/svelte';
+import { Button } from '$lib/components/ui/button';
 import MarkdownView from './MarkdownView.svelte';
 import { cn } from '$lib/utils';
 
@@ -19,6 +21,28 @@ let {
 }: Props = $props();
 
 let viewport: HTMLDivElement | undefined = $state();
+/** Pesan yang teksnya baru disalin (untuk umpan balik ikon centang). */
+let pesanTersalin = $state<string | null>(null);
+
+/** Teks datar satu pesan: gabungan seluruh blok teks (kode ikut apa adanya). */
+function teksPesan(message: ChatMessage): string {
+  return message.blocks
+    .map((b) => (b.type === 'text' ? b.text : b.type === 'code' ? b.code : ''))
+    .join('\n')
+    .trim();
+}
+
+async function salinPesan(message: ChatMessage): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(teksPesan(message));
+    pesanTersalin = message.id;
+    setTimeout(() => {
+      if (pesanTersalin === message.id) pesanTersalin = null;
+    }, 1500);
+  } catch {
+    pesanTersalin = null;
+  }
+}
 let pinnedToBottom = true;
 
 function onScroll(): void {
@@ -57,6 +81,8 @@ $effect(() => {
         (block) => block.type !== 'text' || block.text.trim().length > 0,
       )}
       {#if hasVisibleBlock}
+        <!-- Grup: tombol salin muncul saat hover, tanpa menggeser tata letak. -->
+        <div class="group/msg relative flex flex-col">
         <article
           class={cn(
             'max-w-[72ch] rounded-lg bg-card px-4 py-2 break-words',
@@ -90,6 +116,21 @@ $effect(() => {
             {/if}
           {/each}
         </article>
+        <Button
+          variant="ghost-faint"
+          size="icon-sm"
+          class="absolute -top-2 {message.role === 'user' ? 'end-1' : 'start-1'} opacity-0 transition-opacity group-hover/msg:opacity-100 focus-visible:opacity-100"
+          aria-label={pesanTersalin === message.id ? 'tersalin' : 'salin pesan'}
+          title={pesanTersalin === message.id ? 'tersalin' : 'Salin pesan'}
+          onclick={() => void salinPesan(message)}
+        >
+          {#if pesanTersalin === message.id}
+            <Check class="size-3.5 text-success" />
+          {:else}
+            <Copy class="size-3.5" />
+          {/if}
+        </Button>
+        </div>
       {/if}
     {/each}
     {#if busy}

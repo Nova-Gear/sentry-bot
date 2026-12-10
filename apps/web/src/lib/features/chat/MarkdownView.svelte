@@ -6,6 +6,8 @@
    * menjadi elemen Svelte. Tidak ada `{@html}`: isi jawaban tidak pernah menjadi
    * HTML sehingga HTML mentah dan tautan `javascript:` tidak bisa dieksekusi.
    */
+  import { Check, Copy } from '@lucide/svelte';
+  import { Button } from '$lib/components/ui/button';
   import {
     parseMarkdown,
     parseMarkdownInline,
@@ -18,6 +20,29 @@
   }
 
   let { text }: Props = $props();
+
+  /** Kode yang baru saja disalin (indeks blok) untuk umpan balik ikon centang. */
+  let tersalin = $state<number | null>(null);
+  let gagalSalin = $state(false);
+
+  /**
+   * Salin isi blok kode. Umpan balik ikon mengikuti pola OpenCode
+   * (`createCopyButton` / `createCopyFeedback`): ikon copy berubah menjadi
+   * centang sesaat, lalu kembali.
+   */
+  async function salinKode(isi: string, indeks: number): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(isi);
+      tersalin = indeks;
+      gagalSalin = false;
+      setTimeout(() => {
+        if (tersalin === indeks) tersalin = null;
+      }, 1500);
+    } catch {
+      gagalSalin = true;
+      setTimeout(() => (gagalSalin = false), 1500);
+    }
+  }
 
   // Saat streaming, penanda yang belum ditutup (`**bera`) dipotong agar tidak
   // tampil mentah sesaat. Lexer `marked` menangani sisanya.
@@ -78,7 +103,26 @@
         </ul>
       {/if}
     {:else if block.kind === 'code'}
-      <pre class="overflow-x-auto rounded-md bg-background p-2 font-mono text-xs"><code>{block.text}</code></pre>
+      <!-- Blok kode dengan tombol salin (pola OpenCode: ikon copy berubah
+           menjadi centang setelah berhasil disalin). -->
+      <div class="group relative">
+        <pre
+          class="overflow-x-auto rounded-md bg-background p-2 pe-10 font-mono text-xs"><code>{block.text}</code></pre>
+        <Button
+          variant="ghost-faint"
+          size="icon-sm"
+          class="absolute end-1 top-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+          aria-label={tersalin === bi ? 'tersalin' : 'salin kode'}
+          title={tersalin === bi ? 'tersalin' : 'Salin kode'}
+          onclick={() => void salinKode(block.text, bi)}
+        >
+          {#if tersalin === bi}
+            <Check class="size-3.5 text-success" />
+          {:else}
+            <Copy class="size-3.5" />
+          {/if}
+        </Button>
+      </div>
     {:else if block.kind === 'table'}
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">

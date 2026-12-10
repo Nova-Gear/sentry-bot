@@ -11,7 +11,8 @@ import FileMentionMenu from './FileMentionMenu.svelte';
 interface Props {
   busy?: boolean;
   placeholder?: string;
-  onSend?: (text: string, attachments: readonly ChatAttachment[]) => void;
+  /** Mengembalikan Promise: teks hanya dikosongkan bila pengiriman berhasil. */
+  onSend?: (text: string, attachments: readonly ChatAttachment[]) => Promise<void> | void;
   onStop?: () => void;
   /** Kontrol sesi (mode agent, model, thinking) yang tampil di bawah input. */
   controls?: Snippet;
@@ -115,15 +116,32 @@ async function addFiles(files: File[]): Promise<void> {
   }
 }
 
-function submit(): void {
+/**
+ * Kirim isi composer.
+ *
+ * Teks HANYA dikosongkan setelah pengiriman benar-benar diterima. Sebelumnya
+ * teks dihapus segera setelah `onSend` dipanggil, sehingga kegagalan apa pun
+ * (mis. server menjawab "Sesi tidak ditemukan") membuat tulisan panjang user
+ * hilang tanpa bisa dipulihkan.
+ */
+async function submit(): Promise<void> {
   const value = text.trim();
   if ((value.length === 0 && pending.length === 0) || busy || uploading) {
     return;
   }
-  onSend?.(value, pending);
+  try {
+    await onSend?.(value, pending);
+  } catch (cause) {
+    // Gagal: biarkan tulisan tetap di composer, tampilkan sebabnya.
+    uploadError = cause instanceof Error ? cause.message : 'gagal mengirim pesan';
+    return;
+  }
+  // Kembalikan fokus supaya user bisa langsung mengetik lagi.
   text = '';
   saveDraft('');
   pending = [];
+  uploadError = null;
+  area?.focus();
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -137,7 +155,7 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Enter' && !event.shiftKey) {
     // Cegah baris baru; kirim pesan.
     event.preventDefault();
-    submit();
+    void submit();
   }
 }
 
@@ -199,7 +217,7 @@ $effect(() => {
   aria-label="composer"
   onsubmit={(event: SubmitEvent) => {
     event.preventDefault();
-    submit();
+    void submit();
   }}
   ondragover={(event) => {
     event.preventDefault();
@@ -327,7 +345,6 @@ $effect(() => {
           type="submit"
           size="control"
           class="gap-1.5"
-          onclick={submit}
           title="Enter kirim · Shift+Enter baris baru · ! jalankan perintah · / perintah · @ berkas"
           disabled={uploading || (text.trim().length === 0 && pending.length === 0)}
         >

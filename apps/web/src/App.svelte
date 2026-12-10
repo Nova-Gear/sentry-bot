@@ -214,20 +214,17 @@ onMount(() => {
         onCommand={jalankanCommand}
         workdir={workdirAktif}
         busy={chat.busy}
-        onSend={(text, attachments) => {
+        onSend={async (text, attachments) => {
           // `!perintah` = shell mode (OpenCode): jalankan langsung, tanpa model.
           if (text.startsWith('!') && attachments.length === 0) {
             const cmd = text.slice(1).trim();
             if (cmd.length === 0) {
-              pesanSistem = 'Tulis perintah setelah "!"';
-              return;
+              throw new Error('Tulis perintah setelah "!"');
             }
-            void jalankanShell(cmd).catch((c: unknown) => {
-              pesanSistem = c instanceof Error ? c.message : 'gagal menjalankan perintah';
-            });
+            await jalankanShell(cmd);
             return;
           }
-          void sendMessage(text, attachments);
+          await sendMessage(text, attachments);
         }}
         onStop={() => stopGeneration()}
       >

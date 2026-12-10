@@ -31,6 +31,41 @@ let approval = $state<WsApprovalRequestEvent | null>(null);
 let activity = $state<ActivityItem[]>([]);
 let todos = $state<readonly TodoItemSummary[]>([]);
 
+/**
+ * Penantian konfirmasi server bahwa pesan user diterima.
+ *
+ * `sendCommand` hanya menaruh pesan di socket; server bisa menolaknya sesudah
+ * itu (mis. "Sesi tidak ditemukan"). Tanpa menunggu `user-message`/`error`,
+ * composer mengosongkan tulisan lebih dulu sehingga teks panjang user hilang.
+ */
+let tungguKonfirmasi: {
+  readonly sessionId: string;
+  readonly resolve: () => void;
+  readonly reject: (cause: Error) => void;
+  readonly timeout: ReturnType<typeof setTimeout>;
+} | null = null;
+
+/** Lama menunggu konfirmasi sebelum dianggap gagal (ms). */
+const BATAS_KONFIRMASI = 15_000;
+
+/**
+ * Selesaikan penantian konfirmasi.
+ *
+ * `sessionId` menunjukkan sesi yang disebut event. Bila berbeda dari sesi yang
+ * sedang dikirimi, event itu milik sesi lain (mis. layar baru dimuat) dan tidak
+ * boleh dianggap konfirmasi — dulu ini membuat pesan yang berhasil terkirim
+ * tetap dilaporkan gagal.
+ */
+function selesaikanKonfirmasi(sessionId: string | null, gagal?: string): void {
+  const t = tungguKonfirmasi;
+  if (t === null) return;
+  if (sessionId !== null && sessionId !== t.sessionId) return;
+  tungguKonfirmasi = null;
+  clearTimeout(t.timeout);
+  if (gagal === undefined) t.resolve();
+  else t.reject(new Error(gagal));
+}
+
 function appendDelta(messageId: string, delta: string): void {
   messages = messages.map((message) => {
     if (message.id !== messageId) {
@@ -91,6 +126,8 @@ function handleEvent(event: WsServerEvent): void {
       busy = event.busy;
       break;
     case 'user-message':
+      // Server menerima pesan: composer boleh mengosongkan tulisan.
+      selesaikanKonfirmasi(event.sessionId);
       messages = [
         ...messages,
         {
@@ -134,6 +171,9 @@ function handleEvent(event: WsServerEvent): void {
       approval = null;
       break;
     case 'error':
+      // Penolakan server (mis. "Sesi tidak ditemukan") harus sampai ke
+      // composer agar tulisan user tidak hilang.
+      selesaikanKonfirmasi(event.sessionId ?? null, event.message);
       error = event.message;
       // Run yang gagal tidak selalu mengirim `busy:false`. Tanpa ini composer
       // terkunci permanen ("hentikan" terus tampil) sampai halaman di-reload.
@@ -276,12 +316,24 @@ export async function sendMessage(
   if (activeId === null) {
     await startNewChat();
   }
+  // Tunggu server mengonfirmasi (`user-message`) atau menolak (`error`).
+  // Dilempar ke pemanggil: composer memakainya untuk memutuskan apakah teks
+  // boleh dikosongkan. Menelannya di sini membuat tulisan user hilang tanpa
+  // penjelasan saat pengiriman gagal.
+  const sesiDikirim = activeId;
+  const konfirmasi = new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      tungguKonfirmasi = null;
+      reject(new Error('Server tidak mengonfirmasi pesan. Coba kirim lagi.'));
+    }, BATAS_KONFIRMASI);
+    tungguKonfirmasi = { sessionId: sesiDikirim ?? '', resolve, reject, timeout };
+  });
   try {
     sendCommand({ type: 'send-chat', text: value, attachments: [...attachments] });
   } catch (cause) {
-    error = cause instanceof Error ? cause.message : 'gagal mengirim pesan';
-    busy = false;
+    selesaikanKonfirmasi(null, cause instanceof Error ? cause.message : 'gagal mengirim pesan');
   }
+  await konfirmasi;
 }
 
 /**
