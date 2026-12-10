@@ -70,7 +70,7 @@ $effect(() => {
 </script>
 
 <section
-  class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+  class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4"
   bind:this={viewport}
   {onScroll}
   aria-live="polite"
