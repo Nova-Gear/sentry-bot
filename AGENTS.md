@@ -2,6 +2,9 @@
 
 Panduan untuk agent AI yang bekerja di repo ini. Baca sebelum mengubah kode.
 
+**Arah proyek ada di [`GOAL.md`](./GOAL.md).** Bila pekerjaan tidak mendorong
+salah satu sasaran di sana, jangan dikerjakan.
+
 ## Prinsip utama: hermes adalah engine, aplikasi adalah tampilan
 
 Sentry Bot **bukan** harness agen. Ini klien desktop untuk `hermes-agent`.
@@ -97,6 +100,7 @@ python3 scripts/e2e-test.py
 | `LAYOUT.md` | struktur layout OpenCode (sidebar, timeline, composer, header) |
 | `COMPONENTS.md` | daftar komponen OpenCode yang bisa dipakai ulang + ukurannya |
 | `GAP.md` | fitur OpenCode yang di-skip karena hermes tidak menyediakan datanya |
+| `GOAL.md` | tujuan, sasaran, bukan sasaran, prioritas kerja |
 
 ## Yang sudah dihapus — jangan dihidupkan lagi
 
