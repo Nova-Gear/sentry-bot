@@ -11,6 +11,7 @@
 import { Folder, FolderTree, MessageSquare, Plus, TerminalSquare, Trash2 } from '@lucide/svelte';
 import type { SessionSummary } from '@sentry-bot/shared-types';
 import { Button } from '$lib/components/ui/button';
+import ConfirmDialog from '$lib/components/ui/confirm-dialog/confirm-dialog.svelte';
 import * as Sidebar from '$lib/components/ui/sidebar';
 
 interface Props {
@@ -89,11 +90,11 @@ function toggle(key: string): void {
   tertutup = { ...tertutup, [key]: !tertutup[key] };
 }
 
-/** Hapus chat setelah dikonfirmasi (mencegah salah klik). */
-async function hapus(id: string, judul: string): Promise<void> {
-  const yakin = confirm(`Hapus chat "${judul}"?\n\nTindakan ini tidak bisa dibatalkan.`);
-  if (!yakin) return;
-  onDelete?.(id);
+/** Hapus chat setelah dikonfirmasi lewat dialog aplikasi (bukan dialog browser). */
+let hapusTarget = $state<{ id: string; judul: string } | null>(null);
+
+function hapus(id: string, judul: string): void {
+  hapusTarget = { id, judul };
 }
 </script>
 
@@ -187,3 +188,15 @@ async function hapus(id: string, judul: string): Promise<void> {
     </nav>
   </Sidebar.Content>
 </Sidebar.Root>
+
+<ConfirmDialog
+  open={hapusTarget !== null}
+  judul="Hapus chat?"
+  pesan={hapusTarget === null ? '' : `"${hapusTarget.judul}" akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.`}
+  labelKonfirmasi="Hapus"
+  onKonfirmasi={() => {
+    if (hapusTarget !== null) onDelete?.(hapusTarget.id);
+    hapusTarget = null;
+  }}
+  onBatal={() => (hapusTarget = null)}
+/>

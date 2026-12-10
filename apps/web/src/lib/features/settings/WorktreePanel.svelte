@@ -9,6 +9,7 @@ import { GitBranch, Plus, Trash2 } from '@lucide/svelte';
 
 import { Badge } from '$lib/components/ui/badge';
 import { Button } from '$lib/components/ui/button';
+import ConfirmDialog from '$lib/components/ui/confirm-dialog/confirm-dialog.svelte';
 import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 import { Input } from '$lib/components/ui/input';
 import { Label } from '$lib/components/ui/label';
@@ -64,9 +65,15 @@ async function buat(): Promise<void> {
   }
 }
 
-async function hapus(cabang: string): Promise<void> {
+/** Target konfirmasi; dialog aplikasi menggantikan confirm() bawaan browser. */
+let hapusTarget = $state<string | null>(null);
+
+function hapus(cabang: string): void {
   if (chat.activeId === null) return;
-  if (!confirm(`Hapus worktree "${cabang}"?`)) return;
+  hapusTarget = cabang;
+}
+
+async function jalankanHapus(cabang: string): Promise<void> {
   busy = true;
   try {
     await apiDelete(
@@ -153,3 +160,15 @@ $effect(() => {
     {/if}
   </CardContent>
 </Card>
+<ConfirmDialog
+  open={hapusTarget !== null}
+  judul="Hapus worktree?"
+  pesan={hapusTarget === null ? '' : `Worktree "${hapusTarget}" akan dihapus dari folder ini.`}
+  labelKonfirmasi="Hapus"
+  onKonfirmasi={() => {
+    const c = hapusTarget;
+    hapusTarget = null;
+    if (c !== null) void jalankanHapus(c);
+  }}
+  onBatal={() => (hapusTarget = null)}
+/>

@@ -11,6 +11,7 @@ import { KeyRound } from '@lucide/svelte';
 
 import { Badge } from '$lib/components/ui/badge';
 import { Button } from '$lib/components/ui/button';
+import ConfirmDialog from '$lib/components/ui/confirm-dialog/confirm-dialog.svelte';
 import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 import { Input } from '$lib/components/ui/input';
 import { Label } from '$lib/components/ui/label';
@@ -65,11 +66,15 @@ function pilihProvider(next: string): void {
   }
 }
 
-/** Hapus kunci dari keychain dan config hermes. */
-async function hapusKunci(): Promise<void> {
-  if (!confirm('Hapus kunci API? Agent tidak bisa memanggil provider sampai kunci diisi lagi.')) {
-    return;
-  }
+/** Target konfirmasi; dialog aplikasi menggantikan confirm() bawaan browser. */
+let konfirmasiHapus = $state(false);
+
+/** Hapus kunci dari keychain dan konfigurasi mesin. */
+function hapusKunci(): void {
+  konfirmasiHapus = true;
+}
+
+async function jalankanHapusKunci(): Promise<void> {
   saving = true;
   saved = false;
   error = null;
@@ -240,3 +245,11 @@ async function submit(event: SubmitEvent): Promise<void> {
     </p>
   </CardContent>
 </Card>
+<ConfirmDialog
+  open={konfirmasiHapus}
+  judul="Hapus kunci API?"
+  pesan="Agent tidak bisa memanggil provider sampai kunci diisi lagi."
+  labelKonfirmasi="Hapus"
+  onKonfirmasi={() => void jalankanHapusKunci()}
+  onBatal={() => (konfirmasiHapus = false)}
+/>
