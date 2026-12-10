@@ -116,6 +116,10 @@ export async function runViaCli(options: CliRunOptions): Promise<CliRunResult> {
     args.push('--resume', options.resumeId as string);
   } else {
     args.push('--in', options.workdir, '--provider', options.provider, '--max-turns', String(options.maxTurns));
+    // `oneshot`: label yang memang dipakai untuk pemanggilan programmatic.
+    // Hermes menolak label lain di luar SURFACES (cli/tui/gui/acp/tool/oneshot),
+    // dan bila ditolak sesi tidak pernah dibuat sehingga `session_id` kosong.
+    args.push('--source', 'oneshot');
     // `-t` di hermes = daftar toolset yang DIIZINKAN. HANYA dikirim saat membuat
     // sesi: pada `--resume` hermes menolak flag pembuatan ("creation overrides
     // are unsupported on resume"), sehingga turn berikutnya gagal sebelum prompt

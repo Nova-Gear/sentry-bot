@@ -60,6 +60,11 @@ const routes: readonly Route[] = [
   { method: 'POST', path: '/api/api-key', handler: (request) => apiKeyRoute.save(request) },
   { method: 'GET', path: '/api/sessions', handler: () => sessionRoute.list() },
   { method: 'GET', path: '/api/session', handler: (_request, url) => sessionRoute.detail(url) },
+  {
+    method: 'GET',
+    path: '/api/session/hermes',
+    handler: (_request, url) => sessionRoute.hermesDetail(url),
+  },
   { method: 'POST', path: '/api/session', handler: () => sessionRoute.create() },
   { method: 'POST', path: '/api/session/undo', handler: (_request, url) => sessionRoute.undo(url) },
   { method: 'POST', path: '/api/session/redo', handler: (_request, url) => sessionRoute.redo(url) },
