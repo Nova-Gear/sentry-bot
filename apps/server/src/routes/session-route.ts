@@ -1,7 +1,7 @@
 /** Route sesi chat: daftar, detail, buat, pilih, hapus. */
 import type { SessionDetail, SessionSummary } from '@sentry-bot/shared-types';
 
-import { pesanSesi } from '../agent/hermes-sessions.ts';
+import { daftarSkill, hapusSesi, pesanSesi, ubahJudul } from '../agent/hermes-sessions.ts';
 import { getActiveSessionId, setActiveSessionId } from '../store/active-session.ts';
 import { getGateway } from '../store/runtime.ts';
 import {
@@ -10,6 +10,7 @@ import {
   getSession,
   listSessions,
   redoLastTurn,
+  saveSession,
   undoLastTurn,
 } from '../store/session-store.ts';
 import { clearSnapshots } from '../tools/snapshots.ts';
@@ -102,10 +103,25 @@ export function activate(url: URL): Response {
   return ok({ activeId: id });
 }
 
-export function remove(url: URL): Response {
+export async function remove(url: URL): Promise<Response> {
   const id = url.searchParams.get('id');
   if (id === null || id.length === 0) {
     return badRequest('Parameter "id" wajib diisi');
+  }
+  // Riwayat dimiliki hermes: hapus di sana juga supaya tidak ada sesi yatim
+  // yang masih muncul di `hermes sessions` setelah dihapus dari aplikasi.
+  const sebelum = getSession(id);
+  const hermesId = sebelum?.hermesSessionId;
+  if (hermesId !== undefined && hermesId.length > 0) {
+    const gateway = getGateway();
+    if (gateway !== null && gateway.status === 'ready') {
+      try {
+        await hapusSesi({ port: gateway.options.port, apiKey: gateway.options.apiKey }, hermesId);
+      } catch {
+        // Gateway tidak bisa menghapus: sesi lokal tetap dihapus agar UI
+        // konsisten; sisa di hermes tidak tampil di sidebar.
+      }
+    }
   }
   if (!deleteSession(id)) {
     return notFound(`Sesi ${id}`);
@@ -148,5 +164,60 @@ export function redo(url: URL): Response {
     return ok({ ...hasil, sesi: getSession(id) });
   } catch (cause) {
     return badRequest(cause instanceof Error ? cause.message : 'gagal mengembalikan');
+  }
+}
+
+/**
+ * POST /api/session/rename?id=…  body { title }
+ *
+ * Judul adalah milik hermes (ditampilkan di `hermes sessions list`), jadi
+ * perubahan diteruskan ke sana sekaligus disimpan pada indeks lokal agar UI
+ * langsung berubah tanpa menunggu gateway.
+ */
+export async function rename(request: Request, url: URL): Promise<Response> {
+  const id = url.searchParams.get('id');
+  if (id === null || id.length === 0) {
+    return badRequest('Parameter "id" wajib diisi');
+  }
+  let body: { title?: unknown };
+  try {
+    body = (await request.json()) as { title?: unknown };
+  } catch {
+    return badRequest('Body harus JSON');
+  }
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  if (title.length === 0) {
+    return badRequest('Field "title" wajib diisi');
+  }
+  const sesi = getSession(id);
+  if (sesi === null) {
+    return notFound(`Sesi ${id}`);
+  }
+  const hermesId = sesi.hermesSessionId;
+  if (hermesId !== undefined && hermesId.length > 0) {
+    const gateway = getGateway();
+    if (gateway !== null && gateway.status === 'ready') {
+      try {
+        await ubahJudul({ port: gateway.options.port, apiKey: gateway.options.apiKey }, hermesId, title);
+      } catch {
+        // gagal di hermes: judul lokal tetap disimpan agar UI konsisten
+      }
+    }
+  }
+  saveSession({ ...sesi, title, updatedAt: Date.now() });
+  return ok({ id, title });
+}
+
+/** GET /api/hermes/skills — daftar skill milik hermes untuk panel Skill. */
+export async function hermesSkills(): Promise<Response> {
+  const gateway = getGateway();
+  if (gateway === null || gateway.status !== 'ready') {
+    return ok({ skills: [], offline: true });
+  }
+  try {
+    const skills = await daftarSkill({ port: gateway.options.port, apiKey: gateway.options.apiKey });
+    return ok({ skills, offline: false });
+  } catch {
+    return ok({ skills: [], offline: true });
   }
 }

@@ -45,11 +45,13 @@ cek("tolak workdir invalid", not req("POST",f"/api/workdir?session={sid}",{"path
 lst=req("GET","/api/sessions")["data"]["sessions"]
 cek("workdir tampil di daftar sesi", any(x.get("workdir")=="/tmp" for x in lst))
 
-# 5 PERSONA
-p=req("POST","/api/personas",{"name":"uji-suite","instructions":"x"*60000})
-cek("persona 60k", p.get("ok"))
-pid=next((x["id"] for x in p.get("data",{}).get("personas",[]) if x["name"]=="uji-suite"), None)
-cek("hapus persona", req("DELETE",f"/api/personas?id={pid}").get("ok") if pid else False)
+# 5 SKILL (milik hermes)
+# Skills dikelola hermes, bukan disimpan aplikasi. Yang diuji: endpoint
+# pembacanya mengembalikan daftar dari hermes.
+sk = req("GET", "/api/hermes/skills")
+cek("daftar skill dari hermes", sk.get("ok"))
+cek("skill terbaca", isinstance(sk.get("data", {}).get("skills"), list))
+cek("persona lokal sudah dihapus", not req("GET", "/api/personas").get("ok"))
 
 # 6 MCP
 m=req("POST","/api/mcp",{"name":"uji-suite-mcp","transport":"stdio","command":"npx","args":["-y","x"],"trust":"untrusted"})

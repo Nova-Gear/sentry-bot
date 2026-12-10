@@ -21,12 +21,9 @@ import * as installRoute from './install-route.ts';
 import * as mcpRoute from './mcp-route.ts';
 import * as modelRoute from './model-route.ts';
 import * as oauthRoute from './oauth-route.ts';
-import * as personaRoute from './persona-route.ts';
 import { badRequest, notFound, ok } from './respond.ts';
 import * as sessionRoute from './session-route.ts';
-import * as pluginRoute from './plugin-route.ts';
 import * as shellRoute from './shell-route.ts';
-import * as skillRoute from './skill-route.ts';
 import * as subagentRoute from './subagent-route.ts';
 import * as testRoute from './test-connection-route.ts';
 import * as worktreeRoute from './worktree-route.ts';
@@ -59,6 +56,11 @@ const routes: readonly Route[] = [
   { method: 'DELETE', path: '/api/api-key', handler: () => apiKeyRoute.remove() },
   { method: 'POST', path: '/api/api-key', handler: (request) => apiKeyRoute.save(request) },
   { method: 'GET', path: '/api/sessions', handler: () => sessionRoute.list() },
+  {
+    method: 'GET',
+    path: '/api/hermes/skills',
+    handler: () => sessionRoute.hermesSkills(),
+  },
   { method: 'GET', path: '/api/session', handler: (_request, url) => sessionRoute.detail(url) },
   {
     method: 'GET',
@@ -74,6 +76,11 @@ const routes: readonly Route[] = [
     handler: (_request, url) => sessionRoute.activate(url),
   },
   { method: 'DELETE', path: '/api/session', handler: (_request, url) => sessionRoute.remove(url) },
+  {
+    method: 'POST',
+    path: '/api/session/rename',
+    handler: (request, url) => sessionRoute.rename(request, url),
+  },
   {
     method: 'POST',
     path: '/api/upload',
@@ -126,22 +133,6 @@ const routes: readonly Route[] = [
   },
   { method: 'GET', path: '/api/shell', handler: (_request, url) => shellRoute.info(url) },
   { method: 'POST', path: '/api/shell', handler: (request) => shellRoute.jalankan(request) },
-  { method: 'GET', path: '/api/plugins', handler: (_request, url) => pluginRoute.list(url) },
-  { method: 'POST', path: '/api/plugins', handler: (request) => pluginRoute.simpan(request) },
-  {
-    method: 'POST',
-    path: '/api/plugins/active',
-    handler: (request, url) => pluginRoute.aktif(request, url),
-  },
-  { method: 'DELETE', path: '/api/plugins', handler: (_request, url) => pluginRoute.hapus(url) },
-  { method: 'GET', path: '/api/skills', handler: (_request, url) => skillRoute.list(url) },
-  { method: 'POST', path: '/api/skills', handler: (request) => skillRoute.simpan(request) },
-  {
-    method: 'POST',
-    path: '/api/skills/active',
-    handler: (request, url) => skillRoute.aktif(request, url),
-  },
-  { method: 'DELETE', path: '/api/skills', handler: (_request, url) => skillRoute.hapus(url) },
   { method: 'GET', path: '/api/agents', handler: (_request, url) => agentCustomRoute.list(url) },
   { method: 'POST', path: '/api/agents', handler: (request) => agentCustomRoute.simpan(request) },
   {
@@ -155,24 +146,6 @@ const routes: readonly Route[] = [
   { method: 'POST', path: '/api/mcp', handler: (request) => mcpRoute.add(request) },
   { method: 'POST', path: '/api/mcp/import', handler: (request) => mcpRoute.importJson(request) },
   { method: 'DELETE', path: '/api/mcp', handler: (_request, url) => mcpRoute.remove(url) },
-  { method: 'GET', path: '/api/personas', handler: () => personaRoute.list() },
-  { method: 'POST', path: '/api/personas', handler: (request) => personaRoute.create(request) },
-  {
-    method: 'POST',
-    path: '/api/personas/update',
-    handler: (request) => personaRoute.update(request),
-  },
-  {
-    method: 'POST',
-    path: '/api/personas/default',
-    handler: (request) => personaRoute.setDefault(request),
-  },
-  {
-    method: 'POST',
-    path: '/api/personas/active',
-    handler: (request, url) => personaRoute.activate(request, url),
-  },
-  { method: 'DELETE', path: '/api/personas', handler: (_request, url) => personaRoute.remove(url) },
 ];
 
 export async function handleHttp(request: Request): Promise<Response> {

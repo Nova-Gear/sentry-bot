@@ -23,12 +23,10 @@ import ChatPanel from './lib/features/chat/ChatPanel.svelte';
 import Composer from './lib/features/chat/Composer.svelte';
 import ModelPicker from './lib/features/chat/ModelPicker.svelte';
 import AgentPicker from './lib/features/chat/AgentPicker.svelte';
-import PluginPicker from './lib/features/chat/PluginPicker.svelte';
 import SkillPicker from './lib/features/chat/SkillPicker.svelte';
 import TodoPanel from './lib/features/chat/TodoPanel.svelte';
 import ModePicker from './lib/features/chat/ModePicker.svelte';
 import NewChatDialog from './lib/features/chat/NewChatDialog.svelte';
-import PersonaPicker from './lib/features/chat/PersonaPicker.svelte';
 import ProjectPicker from './lib/features/chat/ProjectPicker.svelte';
 import SettingsPicker from './lib/features/chat/SettingsPicker.svelte';
 import ThinkingPicker from './lib/features/chat/ThinkingPicker.svelte';
@@ -234,10 +232,8 @@ onMount(() => {
         onStop={() => stopGeneration()}
       >
         {#snippet controls()}
-          <PersonaPicker compact />
           <AgentPicker />
           <SkillPicker />
-          <PluginPicker />
           <ModePicker />
           <ModelPicker />
           <ThinkingPicker />

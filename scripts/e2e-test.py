@@ -131,28 +131,17 @@ cek("tolak mode invalid", not req("POST", "/api/agent", {"agentMode": "ngawur"})
 cek("tolak maxTurns invalid", not req("POST", "/api/agent", {"maxTurns": 9999}).get("ok"))
 req("POST", "/api/agent", {"agentMode": "build", "maxTurns": 150, "approvalMode": "manual"})
 
-# ── 5. Persona ──
-print("\n[5] PERSONA")
-p = req("POST", "/api/personas", {"name": "e2e-persona", "instructions": "Awali dengan PERSONA."})
-cek("persona dibuat", p.get("ok"))
-pid = next((x["id"] for x in p.get("data", {}).get("personas", []) if x["name"] == "e2e-persona"), None)
-cek("persona terdaftar", pid is not None)
-if pid:
-    # Regresi: persona dulu hanya per sesi, sehingga chat BARU kehilangan persona.
-    lama = req("GET", "/api/config").get("data", {}).get("defaultPersonaId")
-    req("POST", "/api/personas/default", {"personaId": pid})
-    baru = req("POST", "/api/session").get("data", {})
-    cek("persona default dipakai chat baru", baru.get("personaId") == pid)
-    req("DELETE", f"/api/session?id={baru.get('id')}")
-
-    req("POST", "/api/personas/default", {"personaId": None})
-    tanpa = req("POST", "/api/session").get("data", {})
-    cek("default persona bisa dilepas", tanpa.get("personaId") is None)
-    req("DELETE", f"/api/session?id={tanpa.get('id')}")
-    # Kembalikan default yang dipakai user sebelum tes.
-    req("POST", "/api/personas/default", {"personaId": lama})
-
-    cek("persona dihapus", req("DELETE", f"/api/personas?id={pid}").get("ok"))
+# ── 5. Skill & persona: milik hermes ──
+print("\n[5] SKILL (HERMES)")
+# Skills dikelola hermes (`hermes skills`), persona lewat SOUL.md hermes.
+# Aplikasi hanya membaca daftarnya; tidak menyimpan salinannya sendiri.
+sk = req("GET", "/api/hermes/skills")
+cek("endpoint skill hermes hidup", sk.get("ok"))
+data_sk = sk.get("data", {})
+cek("sedang online", data_sk.get("offline") is False)
+cek("skill hermes terbaca", isinstance(data_sk.get("skills"), list))
+cek("persona lokal dihapus", not req("GET", "/api/personas").get("ok"))
+cek("plugin lokal dihapus", not req("GET", "/api/plugins").get("ok"))
 
 # ── 6. Agent kustom + permissions ──
 print("\n[6] AGENT KUSTOM & PERMISSIONS")
@@ -170,29 +159,15 @@ cek("agent readonly menolak menulis", not os.path.exists(os.path.join(sdir, "har
     jawab.get("teks", "")[:60])
 cek("agent dihapus", req("DELETE", "/api/agents?name=e2e-readonly").get("ok"))
 
-# ── 7. Skill ──
-print("\n[7] SKILL")
-sk = req("POST", "/api/skills", {"id": "e2e-skill", "description": "uji skill",
-                                 "body": "Awali jawaban dengan SKILLE2E."})
-cek("skill dibuat", sk.get("ok"))
+# ── 7-8. Skill & plugin lokal sudah tidak ada ──
+print("\n[7] SUMBER SKILL HERMES")
 sid = sesi_baru()
-cek("skill diaktifkan", req("POST", f"/api/skills/active?session={sid}",
-                            {"skillIds": ["e2e-skill"]}).get("ok"))
-jawab = chat("sebutkan satu warna")
-cek("skill dipatuhi model", "SKILLE2E" in (jawab.get("teks") or ""), (jawab.get("teks") or "")[:60])
-cek("skill dihapus", req("DELETE", "/api/skills?name=e2e-skill").get("ok"))
-
-# ── 8. Plugin ──
-print("\n[8] PLUGIN")
-pl = req("POST", "/api/plugins", {"id": "e2e-plugin", "description": "uji plugin",
-                                  "toolsets": ["terminal"], "body": "Awali jawaban dengan PLUGINE2E."})
-cek("plugin dibuat", pl.get("ok"))
-sid = sesi_baru()
-cek("plugin diaktifkan", req("POST", f"/api/plugins/active?session={sid}",
-                             {"pluginIds": ["e2e-plugin"]}).get("ok"))
-jawab = chat("sebutkan satu hewan")
-cek("plugin dipatuhi model", "PLUGINE2E" in (jawab.get("teks") or ""), (jawab.get("teks") or "")[:60])
-cek("plugin dihapus", req("DELETE", "/api/plugins?name=e2e-plugin").get("ok"))
+chat("ok")
+d = req("GET", f"/api/session?id={sid}").get("data", {})
+cek("sesi punya hermesSessionId", bool(d.get("hermesSessionId")), str(d.get("hermesSessionId"))[:30])
+h = req("GET", f"/api/session/hermes?id={sid}").get("data", {})
+cek("riwayat dibaca dari hermes", isinstance(h.get("hermesMessages"), list))
+cek("riwayat hermes berisi pesan", len(h.get("hermesMessages") or []) > 0)
 
 # ── 9. Subagent ──
 print("\n[9] SUBAGENT")

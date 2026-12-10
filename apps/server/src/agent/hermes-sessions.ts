@@ -165,3 +165,35 @@ export async function hapusSesi(opsi: OpsiGateway, sessionId: string): Promise<v
     throw new Error(`hermes ${res.status}: gagal menghapus sesi`);
   }
 }
+
+/** Satu skill milik hermes. */
+export interface SkillHermes {
+  readonly name: string;
+  readonly description: string;
+  readonly category: string | null;
+}
+
+/**
+ * Daftar skill hermes (`GET /v1/skills`).
+ *
+ * Skills dikelola hermes (`hermes skills install/list`). Aplikasi hanya
+ * menampilkannya; tidak menyimpan salinan.
+ */
+export async function daftarSkill(opsi: OpsiGateway): Promise<readonly SkillHermes[]> {
+  const res = await fetch(url(opsi.port, '/v1/skills'), {
+    headers: headers(opsi.apiKey),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    throw new Error(`hermes ${res.status}: gagal membaca skills`);
+  }
+  const body = (await res.json()) as { data?: unknown };
+  const rows = Array.isArray(body.data) ? (body.data as Record<string, unknown>[]) : [];
+  return rows
+    .filter((r) => typeof r['name'] === 'string')
+    .map((r) => ({
+      name: String(r['name']),
+      description: typeof r['description'] === 'string' ? r['description'] : '',
+      category: typeof r['category'] === 'string' ? r['category'] : null,
+    }));
+}

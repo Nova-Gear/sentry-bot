@@ -17,7 +17,7 @@
  * berlaku untuk semua; resource spesifik belum dipetakan ke motong per-path
  * karena toolset tidak mengenal path — dicatat sebagai batasan.
  */
-import type { AgentPermission } from '../store/agent-store.ts';
+import type { AgentPermission, PermissionEffect } from './types/agent-permission.ts';
 
 /** Peta action OpenCode -> toolset hermes. */
 const ACTION_TO_TOOLSET: Record<string, string> = {

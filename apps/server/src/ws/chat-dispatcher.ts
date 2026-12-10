@@ -25,12 +25,9 @@ import type { ApprovalChoice, RunEvent } from '../agent/run-client.ts';
 import { respondApproval, startRun, stopRun, streamRunEvents } from '../agent/run-client.ts';
 import { loadConfig, type StoredConfig } from '../store/config-store.ts';
 import { resolveApiKey } from '../store/credentials.ts';
-import { personaInstructions } from '../store/persona-store.ts';
 import { appendMessage, getSession, saveSession } from '../store/session-store.ts';
 import { runViaCli } from '../agent/agent-cli.ts';
 import { instruksiPermissions, toolsetDariPermissions } from '../agent/agent-permissions.ts';
-import { instruksiPlugins } from '../store/plugin-store.ts';
-import { instruksiSkills } from '../store/skill-store.ts';
 import { getAgent } from '../store/agent-store.ts';
 import { workdirFor } from '../store/workdir-store.ts';
 import { broadcast } from './hub.ts';
@@ -146,16 +143,8 @@ function buildInstructions(
   pluginIds: readonly string[] = [],
 ): string | null {
   const bagian: string[] = [KONFIGURASI_INSTRUCTION];
-  // Skill aktif sesi: instruksinya disuntikkan ke system prompt.
-  const skill = instruksiSkills(skillIds, workdir);
-  if (skill !== null) {
-    bagian.push(skill);
-  }
-  // Plugin aktif: instruksi tambahan (plugin tidak menjalankan kode asing).
-  const plugin = instruksiPlugins(pluginIds, workdir);
-  if (plugin !== null) {
-    bagian.push(plugin);
-  }
+  // Skills dan plugins dikelola hermes (`hermes skills`, `hermes plugins`) dan
+  // sudah aktif di sana; aplikasi tidak lagi menyimpan salinannya sendiri.
   // System prompt agent kustom (kalau sesi memakai agent).
   if (agentId !== undefined) {
     const agent = getAgent(agentId, workdir);
@@ -177,12 +166,7 @@ function buildInstructions(
   if (mode === 'plan') {
     bagian.push(PLAN_MODE_INSTRUCTION);
   }
-  if (personaId !== undefined) {
-    const persona = personaInstructions(personaId);
-    if (persona !== null && persona.length > 0) {
-      bagian.push(persona);
-    }
-  }
+  // Persona/SOUL milik hermes (`~/.hermes/SOUL.md`), bukan disimpan di sini.
   return bagian.length === 0 ? null : bagian.join('\n\n');
 }
 
