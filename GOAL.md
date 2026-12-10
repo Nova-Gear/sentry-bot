@@ -146,8 +146,9 @@ Proyek dianggap **mencapai tujuan** bila semua benar:
       → sidebar dua lapis, tanpa bilah status, kanvas 744, tepi sejajar
 - [x] Tidak ada data yang dikarang (`GAP.md` dipatuhi)
       → sources/quotes/rollback tidak dibangun; subagent hanya dihitung
-- [ ] Satu jendela tidak mengganggu jendela lain
-      → `sessionId` per pesan sudah (commit `3960d5f`), perlu uji dua jendela
+- [x] Satu jendela tidak mengganggu jendela lain
+      → diuji dua jendela (11 Des 2026): pesan tab A hanya masuk sesi tab A,
+        pesan tab B hanya masuk sesi tab B; tidak ada yang menyilang
 - [ ] Installer bisa dipasang dan dipakai di Windows & macOS
       → binary Windows ada; installer belum dibangun ulang
 - [x] `smoke`, `e2e`, `tsc`, build hijau
