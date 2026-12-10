@@ -22,6 +22,8 @@ interface Props {
   onNew?: () => void;
   onSelect?: (id: string) => void;
   onDelete?: (id: string) => void;
+  /** Pin/unpin sesi (milik hermes, bukan penanda lokal). */
+  onPin?: (id: string, pinned: boolean) => void;
   /** Buka panel file workspace (dipindah dari header agar header ringkas). */
   onOpenFiles?: () => void;
   /** Buka panel terminal. */
@@ -35,6 +37,7 @@ let {
   onNew,
   onSelect,
   onDelete,
+  onPin,
   onOpenFiles,
   onOpenTerminal,
 }: Props = $props();
@@ -169,6 +172,17 @@ function hapus(id: string, judul: string): void {
                         <!-- showOnHover: tanpa ini tombol hapus SELALU tampil dan
                              menimpa judul chat. Sidebar.MenuButton sudah menyediakan
                              pr-8 untuk ruangnya saat muncul. -->
+                        <Sidebar.MenuAction
+                          showOnHover
+                          class="end-6 {session.pinned ? 'text-primary' : 'hover:text-foreground'}"
+                          onclick={(e) => {
+                            e.stopPropagation();
+                            onPin?.(session.id, !session.pinned);
+                          }}
+                          aria-label={session.pinned ? `lepas pin ${session.title}` : `pin ${session.title}`}
+                        >
+                          <Pin class="size-3.5" />
+                        </Sidebar.MenuAction>
                         <Sidebar.MenuAction
                           showOnHover
                           onclick={(e) => {

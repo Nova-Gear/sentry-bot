@@ -1,7 +1,7 @@
 /** Route sesi chat: daftar, detail, buat, pilih, hapus. */
 import type { SessionDetail, SessionSummary } from '@sentry-bot/shared-types';
 
-import { daftarSkill, hapusSesi, pesanSesi, ubahJudul } from '../agent/hermes-sessions.ts';
+import { daftarSkill, hapusSesi, pesanSesi, setPin, ubahJudul } from '../agent/hermes-sessions.ts';
 import { getActiveSessionId, setActiveSessionId } from '../store/active-session.ts';
 import { getGateway } from '../store/runtime.ts';
 import {
@@ -14,7 +14,8 @@ import {
   undoLastTurn,
 } from '../store/session-store.ts';
 import { clearSnapshots } from '../tools/snapshots.ts';
-import { badRequest, notFound, ok } from './respond.ts';
+import { ErrorCode } from '@sentry-bot/shared-types';
+import { badRequest, fail, notFound, ok } from './respond.ts';
 
 /**
  * GET /api/sessions — daftar sesi untuk sidebar.
@@ -219,5 +220,53 @@ export async function hermesSkills(): Promise<Response> {
     return ok({ skills, offline: false });
   } catch {
     return ok({ skills: [], offline: true });
+  }
+}
+
+/**
+ * POST /api/session/pin?id=…  body { pinned: boolean }
+ *
+ * Pin adalah milik hermes (`PATCH /api/sessions/{id}` → `pinned`), bukan
+ * penanda lokal. Diteruskan agar tetap konsisten dengan `hermes sessions list`
+ * dan lintas jendela aplikasi.
+ */
+export async function pin(request: Request, url: URL): Promise<Response> {
+  const id = url.searchParams.get('id');
+  if (id === null || id.length === 0) {
+    return badRequest('Parameter "id" wajib diisi');
+  }
+  let body: { pinned?: unknown };
+  try {
+    body = (await request.json()) as { pinned?: unknown };
+  } catch {
+    return badRequest('Body harus JSON');
+  }
+  if (typeof body.pinned !== 'boolean') {
+    return badRequest('Field "pinned" harus boolean');
+  }
+  const sesi = getSession(id);
+  if (sesi === null) {
+    return notFound(`Sesi ${id}`);
+  }
+  const hermesId = sesi.hermesSessionId;
+  if (hermesId === undefined || hermesId.length === 0) {
+    return badRequest('Sesi belum punya id hermes');
+  }
+  const gateway = getGateway();
+  if (gateway === null || gateway.status !== 'ready') {
+    return fail(ErrorCode.Internal, 'Mesin tidak terjangkau');
+  }
+  try {
+    await setPin(
+      { port: gateway.options.port, apiKey: gateway.options.apiKey },
+      hermesId,
+      body.pinned,
+    );
+    // Cermin lokal agar sidebar langsung menampilkannya; sumber kebenaran
+    // tetap hermes.
+    saveSession({ ...sesi, pinned: body.pinned, updatedAt: Date.now() });
+    return ok({ id, pinned: body.pinned });
+  } catch (cause) {
+    return fail(ErrorCode.Internal, cause instanceof Error ? cause.message : 'gagal mengubah pin');
   }
 }

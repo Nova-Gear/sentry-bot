@@ -55,6 +55,7 @@ import {
   initChat,
   openSession,
   refreshSessions,
+  pinSession,
   sendMessage,
   startNewChat,
   stopGeneration,
@@ -145,6 +146,7 @@ onMount(() => {
       onNew={() => (showNewChat = true)}
       onSelect={(id) => void openSession(id)}
       onDelete={(id) => void deleteSession(id)}
+      onPin={(id, pinned) => void pinSession(id, pinned)}
       onOpenFiles={() => (showFiles = !showFiles)}
       onOpenTerminal={() => (showTerminal = !showTerminal)}
     />

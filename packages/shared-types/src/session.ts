@@ -63,6 +63,13 @@ export interface SessionSummary {
   readonly messageCount: number;
   /** Folder kerja sesi; dipakai UI untuk mengelompokkan chat per proyek. */
   readonly workdir?: string;
+  /**
+   * Cermin status pin dari hermes (`pinned`).
+   *
+   * Sumber kebenaran tetap `PATCH /api/sessions/{id}` milik hermes; nilai ini
+   * hanya supaya sidebar bisa menampilkannya tanpa menunggu gateway.
+   */
+  readonly pinned?: boolean;
 }
 
 /** Sesi chat lengkap. */
@@ -78,6 +85,8 @@ export interface SessionDetail {
   readonly hermesSessionId?: string;
   /** Folder kerja sesi ini (opsional; default dari config). */
   readonly workdir?: string;
+  /** Cermin `pinned` dari hermes (sumber kebenaran tetap hermes). */
+  readonly pinned?: boolean;
   /**
    * Persona aktif untuk sesi ini (opsional).
    *

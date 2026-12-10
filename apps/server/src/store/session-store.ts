@@ -78,6 +78,7 @@ export function listSessions(): readonly SessionSummary[] {
       ...(detail.workdir !== undefined && detail.workdir.length > 0
         ? { workdir: detail.workdir }
         : {}),
+      ...(detail.pinned === true ? { pinned: true } : {}),
     });
   }
 

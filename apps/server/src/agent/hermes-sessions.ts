@@ -28,6 +28,9 @@ export interface SesiHermes {
   readonly source: string;
   readonly input_tokens: number;
   readonly output_tokens: number;
+  /** Perkiraan biaya sesi (USD) menurut hermes. */
+  readonly estimated_cost_usd: number;
+  readonly tool_call_count: number;
 }
 
 export interface PesanHermes {
@@ -74,6 +77,8 @@ function keSesi(raw: Record<string, unknown>): SesiHermes {
     source: str(raw['source']),
     input_tokens: num(raw['input_tokens']),
     output_tokens: num(raw['output_tokens']),
+    estimated_cost_usd: num(raw['estimated_cost_usd']),
+    tool_call_count: num(raw['tool_call_count']),
   };
 }
 
@@ -196,4 +201,17 @@ export async function daftarSkill(opsi: OpsiGateway): Promise<readonly SkillHerm
       description: typeof r['description'] === 'string' ? r['description'] : '',
       category: typeof r['category'] === 'string' ? r['category'] : null,
     }));
+}
+
+/** Ubah status pin sesi di hermes (`PATCH /api/sessions/{id}`). */
+export async function setPin(opsi: OpsiGateway, sessionId: string, pinned: boolean): Promise<void> {
+  const res = await fetch(url(opsi.port, `/api/sessions/${encodeURIComponent(sessionId)}`), {
+    method: 'PATCH',
+    headers: { ...headers(opsi.apiKey), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pinned }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!res.ok) {
+    throw new Error(`hermes ${res.status}: gagal mengubah pin sesi`);
+  }
 }

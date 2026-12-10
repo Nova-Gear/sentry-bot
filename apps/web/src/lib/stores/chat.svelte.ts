@@ -300,6 +300,17 @@ export async function openSession(id: string): Promise<void> {
 }
 
 /** Hapus sesi. Bila yang dihapus sedang aktif, layar dikosongkan. */
+/**
+ * Pin/unpin sesi. Diteruskan ke hermes (`PATCH /api/sessions/{id}`), lalu
+ * daftar disegarkan agar urutan sidebar mengikuti status terbaru.
+ */
+export async function pinSession(id: string, pinned: boolean): Promise<void> {
+  await apiPost<{ pinned: boolean }, unknown>(`/api/session/pin?id=${encodeURIComponent(id)}`, {
+    pinned,
+  });
+  await refreshSessions();
+}
+
 export async function deleteSession(id: string): Promise<void> {
   try {
     await apiDelete(`/api/session?id=${encodeURIComponent(id)}`);

@@ -79,6 +79,11 @@ const routes: readonly Route[] = [
   { method: 'DELETE', path: '/api/session', handler: (_request, url) => sessionRoute.remove(url) },
   {
     method: 'POST',
+    path: '/api/session/pin',
+    handler: (request, url) => sessionRoute.pin(request, url),
+  },
+  {
+    method: 'POST',
     path: '/api/session/rename',
     handler: (request, url) => sessionRoute.rename(request, url),
   },
