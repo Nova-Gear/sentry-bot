@@ -29,63 +29,48 @@ import { badRequest, fail, notFound, ok } from './respond.ts';
 /**
  * GET /api/sessions — daftar sesi untuk sidebar.
  *
- * Riwayat dan judul adalah milik hermes, tetapi sidebar tetap dilayani dari
- * indeks lokal agar aplikasi tetap bisa dibuka saat gateway mati. Indeks lokal
- * hanya berisi sesi yang dibuat aplikasi ini (id, judul tampilan, waktu), bukan
- * salinan percakapan.
+ * Sumber kebenaran tetap hermes; daftar lokal adalah indeks tampilan agar
+ * sidebar hidup saat gateway mati. Saat gateway siap, ringkasan diperkaya
+ * dengan `model` dan `toolCount` milik hermes (LAYOUT.md §2, baris kedua),
+ * tanpa menyimpannya sebagai data baru.
  */
-export function list(): Response {
-  return ok<{ sessions: readonly SessionSummary[]; activeId: string | null }>({
-    sessions: listSessions(),
-    activeId: getActiveSessionId(),
-  });
-}
-
-/**
- * GET /api/session/hermes — riwayat langsung dari hermes (sumber kebenaran).
- *
- * Aplikasi menyimpan `hermesSessionId` pada sesinya; riwayat sebenarnya ada di
- * hermes. Endpoint ini membacanya agar tampilan selalu sama dengan yang dilihat
- * model, termasuk tool call dan alasan berpikir.
- *
- * Bila gateway sedang mati, pemanggil memakai riwayat lokal (cache tampilan)
- * supaya sidebar tidak kosong.
- */
-export async function hermesDetail(url: URL): Promise<Response> {
-  const id = url.searchParams.get('id');
-  if (id === null || id.length === 0) {
-    return badRequest('Parameter "id" wajib diisi');
-  }
-  const session = getSession(id);
-  if (session === null) {
-    return notFound(`Sesi ${id}`);
-  }
-  const hermesSessionId = session.hermesSessionId;
-  if (hermesSessionId === undefined || hermesSessionId.length === 0) {
-    // Belum ada turn di hermes: pakai riwayat lokal.
-    return ok<SessionDetail>(session);
-  }
+export async function list(): Promise<Response> {
+  const lokal = listSessions();
   const gateway = getGateway();
-  if (gateway === null || gateway.status !== 'ready') {
-    return ok<SessionDetail>(session);
-  }
+  const tanpaHermes = (): Response =>
+    ok<{ sessions: readonly SessionSummary[]; activeId: string | null }>({
+      sessions: lokal,
+      activeId: getActiveSessionId(),
+    });
+  if (gateway === null || gateway.status !== 'ready') return tanpaHermes();
+
   try {
-    const opsi = { port: gateway.options.port, apiKey: gateway.options.apiKey };
-    const pesan = await pesanSesi(opsi, hermesSessionId);
-    // Data sesi dari hermes: biaya, token, jumlah tool (GAP.md §1).
-    const info = await detailSesi(opsi, hermesSessionId);
-    // Subagent: hanya bisa dihitung dari daftar (GAP.md P2), bukan timeline.
-    let subagent = 0;
-    try {
-      const daftar = await daftarSesi(opsi, 200, 0);
-      subagent = hitungAnak(daftar.sessions, hermesSessionId);
-    } catch {
-      subagent = 0;
-    }
-    return ok({ session, hermesMessages: pesan, hermesInfo: info, subagent });
+    // Peta: id sesi hermes -> ringkasan milik hermes.
+    const daftar = await daftarSesi(
+      { port: gateway.options.port, apiKey: gateway.options.apiKey },
+      200,
+      0,
+    );
+    const info = new Map(daftar.sessions.map((h) => [h.id, h]));
+
+    const diperkaya: SessionSummary[] = lokal.map((ringkas) => {
+      const detail = getSession(ringkas.id);
+      const hermesId = detail?.hermesSessionId;
+      const h = hermesId === undefined ? undefined : info.get(hermesId);
+      if (h === undefined) return ringkas;
+      return {
+        ...ringkas,
+        model: h.model,
+        toolCount: h.tool_call_count,
+      };
+    });
+
+    return ok<{ sessions: readonly SessionSummary[]; activeId: string | null }>({
+      sessions: diperkaya,
+      activeId: getActiveSessionId(),
+    });
   } catch {
-    // Gateway gagal membaca: tetap layani dari cache lokal agar UI hidup.
-    return ok<SessionDetail>(session);
+    return tanpaHermes();
   }
 }
 
@@ -285,5 +270,43 @@ export async function pin(request: Request, url: URL): Promise<Response> {
     return ok({ id, pinned: body.pinned });
   } catch (cause) {
     return fail(ErrorCode.Internal, cause instanceof Error ? cause.message : 'gagal mengubah pin');
+  }
+}
+
+export async function hermesDetail(url: URL): Promise<Response> {
+  const id = url.searchParams.get('id');
+  if (id === null || id.length === 0) {
+    return badRequest('Parameter "id" wajib diisi');
+  }
+  const session = getSession(id);
+  if (session === null) {
+    return notFound(`Sesi ${id}`);
+  }
+  const hermesSessionId = session.hermesSessionId;
+  if (hermesSessionId === undefined || hermesSessionId.length === 0) {
+    // Belum ada turn di hermes: pakai riwayat lokal.
+    return ok<SessionDetail>(session);
+  }
+  const gateway = getGateway();
+  if (gateway === null || gateway.status !== 'ready') {
+    return ok<SessionDetail>(session);
+  }
+  try {
+    const opsi = { port: gateway.options.port, apiKey: gateway.options.apiKey };
+    const pesan = await pesanSesi(opsi, hermesSessionId);
+    // Data sesi dari hermes: biaya, token, jumlah tool (GAP.md §1).
+    const info = await detailSesi(opsi, hermesSessionId);
+    // Subagent: hanya bisa dihitung dari daftar (GAP.md P2), bukan timeline.
+    let subagent = 0;
+    try {
+      const daftar = await daftarSesi(opsi, 200, 0);
+      subagent = hitungAnak(daftar.sessions, hermesSessionId);
+    } catch {
+      subagent = 0;
+    }
+    return ok({ session, hermesMessages: pesan, hermesInfo: info, subagent });
+  } catch {
+    // Gateway gagal membaca: tetap layani dari cache lokal agar UI hidup.
+    return ok<SessionDetail>(session);
   }
 }

@@ -70,6 +70,15 @@ export interface SessionSummary {
    * hanya supaya sidebar bisa menampilkannya tanpa menunggu gateway.
    */
   readonly pinned?: boolean;
+  /**
+   * Model yang dipakai sesi ini, dari hermes (`GET /api/sessions`).
+   *
+   * Bukan sumber kebenaran baru: hermes yang menyimpannya; nilai ini hanya
+   * untuk lapis kedua baris sesi (LAYOUT.md §2).
+   */
+  readonly model?: string;
+  /** Jumlah tool call, dari hermes. */
+  readonly toolCount?: number;
 }
 
 /** Sesi chat lengkap. */

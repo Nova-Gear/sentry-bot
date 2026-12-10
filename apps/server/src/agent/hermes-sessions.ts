@@ -26,6 +26,8 @@ export interface SesiHermes {
   readonly last_active: number;
   readonly pinned: boolean;
   readonly source: string;
+  /** Model yang dipakai sesi (dari hermes). */
+  readonly model: string;
   readonly input_tokens: number;
   readonly output_tokens: number;
   /** Induk sesi ini bila ia subagent, atau null. */
@@ -77,6 +79,7 @@ function keSesi(raw: Record<string, unknown>): SesiHermes {
     last_active: num(raw['last_active']),
     pinned: raw['pinned'] === true,
     source: str(raw['source']),
+    model: str(raw['model']),
     input_tokens: num(raw['input_tokens']),
     output_tokens: num(raw['output_tokens']),
     parent_session_id: typeof raw['parent_session_id'] === 'string' ? raw['parent_session_id'] : null,

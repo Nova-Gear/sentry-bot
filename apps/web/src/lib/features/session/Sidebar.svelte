@@ -89,6 +89,23 @@ const grup = $derived.by((): readonly Grup[] => {
 /** Grup yang dilipat (default: semua terbuka). */
 let tertutup = $state<Record<string, boolean>>({});
 
+/**
+ * Waktu ringkas untuk lapis kedua baris sesi (LAYOUT.md §2 `time`):
+ * hari ini → jam, kemarin → "kemarin", lain → tanggal.
+ */
+function waktuRingkas(ms: number): string {
+  const d = new Date(ms);
+  const now = new Date();
+  const samaHari = d.toDateString() === now.toDateString();
+  if (samaHari) {
+    return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  }
+  const kemarin = new Date(now);
+  kemarin.setDate(now.getDate() - 1);
+  if (d.toDateString() === kemarin.toDateString()) return 'kemarin';
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+}
+
 function toggle(key: string): void {
   tertutup = { ...tertutup, [key]: !tertutup[key] };
 }
@@ -166,7 +183,18 @@ function hapus(id: string, judul: string): void {
                             : ''}
                         >
                           <MessageSquare class="size-4 shrink-0" />
-                          <span class="truncate">{session.title}</span>
+                          <!-- Dua lapis mengikuti LAYOUT.md §2:
+                               line1 = judul, line2 = waktu + model. -->
+                          <span class="flex min-w-0 flex-col">
+                            <span class="truncate">{session.title}</span>
+                            <span class="flex min-w-0 items-center gap-1.5 text-[11px] font-normal text-muted-foreground">
+                              <span class="shrink-0">{waktuRingkas(session.updatedAt)}</span>
+                              {#if session.model}
+                                <span class="opacity-40">·</span>
+                                <span class="truncate">{session.model}</span>
+                              {/if}
+                            </span>
+                          </span>
                         </Sidebar.MenuButton>
                         <!-- Tombol hapus: sembunyi sampai item di-hover/di-fokus. -->
                         <!-- showOnHover: tanpa ini tombol hapus SELALU tampil dan
