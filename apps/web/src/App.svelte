@@ -17,11 +17,11 @@ import * as Sidebar from '$lib/components/ui/sidebar';
 import { Toaster } from '$lib/components/ui/sonner';
 import * as Tooltip from '$lib/components/ui/tooltip';
 import { X } from '@lucide/svelte';
-import StatusBar from './lib/components/StatusBar.svelte';
 import ActivityPanel from './lib/features/chat/ActivityPanel.svelte';
 import ApprovalDialog from './lib/features/chat/ApprovalDialog.svelte';
 import ChatPanel from './lib/features/chat/ChatPanel.svelte';
 import Composer from './lib/features/chat/Composer.svelte';
+import KonteksBadge from './lib/features/chat/KonteksBadge.svelte';
 import ModelPicker from './lib/features/chat/ModelPicker.svelte';
 import SkillPicker from './lib/features/chat/SkillPicker.svelte';
 import TodoPanel from './lib/features/chat/TodoPanel.svelte';
@@ -198,6 +198,7 @@ onMount(() => {
           <!-- Header sengaja minimal (pola OpenCode): hanya identitas sesi dan
                pengaturan. Mode/model/thinking ada di bawah composer, dekat
                tempat mengetik. -->
+          <KonteksBadge messages={chat.messages} />
           {#if infoSesi !== null}
             <!-- Ringkasan sesi dari hermes (GAP.md §1): biaya & token. -->
             <span
@@ -294,7 +295,6 @@ onMount(() => {
       </section>
       <!-- Status bar berada DI DALAM Sidebar.Inset (kolom konten, bukan selebar
            layar) sehingga sidebar di kiri tetap penuh dan tidak tertutup. -->
-      <StatusBar messages={chat.messages} />
     </Sidebar.Inset>
   </Sidebar.Provider>
 
