@@ -20,7 +20,7 @@
 </script>
 
 {#snippet butir(teks: string, depth: number)}
-  <li style="margin-left: {depth * 1.25}rem" class="whitespace-pre-wrap leading-relaxed">
+  <li style="margin-left: {depth * 1.25}rem" class="pl-1 leading-relaxed whitespace-pre-wrap">
     {@render inline(parseInline(teks))}
   </li>
 {/snippet}
@@ -42,29 +42,29 @@
 {/snippet}
 
 <!-- Blok dirender sebagai div, bukan p, agar tidak bersarang di dalam <p> ChatPanel. -->
-<div class="flex flex-col gap-2 whitespace-normal">
+<div class="flex flex-col gap-2 whitespace-normal [&>p.font-semibold]:mt-2 [&>p.text-base]:mt-2">
   {#each blocks as block, i (i)}
     {#if block.kind === 'paragraph'}
       <p class="whitespace-pre-wrap">{@render inline(block.spans)}</p>
     {:else if block.kind === 'heading'}
       <p
         class={block.level === 1
-          ? 'whitespace-pre-wrap text-base font-semibold'
+          ? 'mt-1 whitespace-pre-wrap text-base font-semibold text-foreground'
           : block.level === 2
-            ? 'whitespace-pre-wrap text-sm font-semibold'
-            : 'whitespace-pre-wrap text-sm font-medium'}
+            ? 'mt-1 whitespace-pre-wrap text-sm font-semibold text-foreground'
+            : 'mt-1 whitespace-pre-wrap text-sm font-medium text-foreground'}
       >
         {@render inline(block.spans)}
       </p>
     {:else if block.kind === 'list'}
       {#if block.ordered}
-        <ol class="flex list-decimal flex-col gap-1 pl-5">
+        <ol class="list-decimal space-y-1 pl-5">
           {#each block.items as item, j (j)}
             {@render butir(item.text, item.depth)}
           {/each}
         </ol>
       {:else}
-        <ul class="flex list-disc flex-col gap-1 pl-5">
+        <ul class="list-disc space-y-1 pl-5">
           {#each block.items as item, j (j)}
             {@render butir(item.text, item.depth)}
           {/each}
