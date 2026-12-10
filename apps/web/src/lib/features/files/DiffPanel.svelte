@@ -1,7 +1,5 @@
 <script lang="ts">
-import { X } from '@lucide/svelte';
 import { Badge } from '$lib/components/ui/badge';
-import { Button } from '$lib/components/ui/button';
 import { apiGet } from '../../api/client.ts';
 import { chat } from '../../stores/chat.svelte.ts';
 
@@ -21,10 +19,9 @@ interface DiffPayload {
 
 interface Props {
   path?: string;
-  onClose?: () => void;
 }
 
-let { path = '', onClose }: Props = $props();
+let { path = '' }: Props = $props();
 
 let result = $state<DiffPayload | null>(null);
 let error = $state<string | null>(null);
@@ -52,15 +49,7 @@ $effect(() => {
       <Badge variant="outline" class="font-mono text-xs text-success">+{result.stats.added}</Badge>
       <Badge variant="outline" class="font-mono text-xs text-destructive">−{result.stats.removed}</Badge>
     {/if}
-    <Button
-      variant="ghost"
-      size="icon"
-      class="size-6"
-      aria-label="tutup diff"
-      onclick={() => onClose?.()}
-    >
-      <X class="size-3.5" />
-    </Button>
+    <!-- Tombol tutup disediakan Sheet.Content; jangan tambahkan X kedua. -->
   </header>
 
   {#if error}

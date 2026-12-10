@@ -213,6 +213,16 @@
  * terlihat saat fokus keyboard, dengan specificity lebih tinggi dari utility
  * `focus-visible:outline-none` milik komponen Button. */
 @layer utilities {
+  /* Scrollbar disembunyikan saat baris kontrol digulir horizontal (pola OpenCode):
+     kontrol tetap bisa diakses, tetapi tampilan tetap bersih. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   button:focus-visible,
   a[data-slot='button']:focus-visible {
     outline: 2px solid var(--ring) !important;

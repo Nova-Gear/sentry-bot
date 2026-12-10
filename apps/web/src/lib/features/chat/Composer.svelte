@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Image, Paperclip, Send, Square, X } from '@lucide/svelte';
+import { Image, Paperclip, Send, Square, TerminalSquare, X } from '@lucide/svelte';
 import type { ChatAttachment } from '@sentry-bot/shared-types';
 import type { Snippet } from 'svelte';
 import { Button } from '$lib/components/ui/button';
@@ -38,6 +38,12 @@ let pending = $state<ChatAttachment[]>([]);
 let uploading = $state(false);
 let uploadError = $state<string | null>(null);
 let dragging = $state(false);
+/**
+ * Mode shell: pesan diawali `!` dijalankan sebagai perintah terminal, bukan
+ * dikirim ke model. Hanya penanda tampilan; eksekusinya ditangani server.
+ */
+const modeShell = $derived(text.startsWith('!'));
+
 // Menu perintah muncul saat user mengetik "/" di awal.
 const bukaMenu = $derived(text.startsWith('/') && !text.includes(' '));
 // `@file`: tampilkan saran saat `@` adalah kata terakhir yang sedang diketik.
@@ -121,6 +127,13 @@ function submit(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+  // Esc mengosongkan mode shell: sama seperti `esc` di composer harness lain.
+  if (event.key === 'Escape' && modeShell) {
+    event.preventDefault();
+    text = text.slice(1);
+    saveDraft(text);
+    return;
+  }
   if (event.key === 'Enter' && !event.shiftKey) {
     // Cegah baris baru; kirim pesan.
     event.preventDefault();
@@ -241,6 +254,16 @@ $effect(() => {
     />
   {/if}
 
+  <!-- Mode shell: bedakan secara visual, karena isinya dijalankan sebagai
+       perintah terminal dan tidak dikirim ke model. -->
+  {#if modeShell}
+    <div class="flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-600 dark:text-amber-400">
+      <TerminalSquare class="size-3.5" />
+      <span>mode shell — perintah dijalankan langsung, tidak dikirim ke model</span>
+      <span class="ml-1 rounded bg-background/60 px-1 font-mono text-[10px]">esc</span>
+    </div>
+  {/if}
+
   <div class="flex items-end gap-2">
     <!-- textarea native: listener keydown/`use` harus benar-benar terpasang
          pada elemen, hal yang tidak bisa dijamin lewat prop komponen vendor. -->
@@ -261,15 +284,20 @@ $effect(() => {
     ></textarea>
 
     {#if busy}
-      <Button variant="destructive" class="gap-1.5" onclick={() => onStop?.()}>
+      <!-- Tinggi disamakan dengan textarea (40px) agar baris input terlihat utuh;
+           sebelumnya tombol 32px sehingga terlihat lebih pendek dari kotak ketik. -->
+      <Button variant="destructive" class="h-10 gap-1.5 px-3" onclick={() => onStop?.()}>
         <Square class="size-3.5 fill-current" />
         Hentikan
       </Button>
     {:else}
+      <!-- Pintasan ditunjukkan lewat tooltip, bukan baris teks di bawah composer:
+           baris tambahan membuat area mengetik terlihat berantakan. -->
       <Button
         type="submit"
-        class="gap-1.5"
+        class="h-10 gap-1.5 px-3"
         onclick={submit}
+        title="Enter kirim · Shift+Enter baris baru · ! jalankan perintah · / perintah · @ berkas"
         disabled={uploading || (text.trim().length === 0 && pending.length === 0)}
       >
         <Send class="size-3.5" />
@@ -278,10 +306,13 @@ $effect(() => {
     {/if}
   </div>
 
-  <!-- Baris kontrol di bawah input (pola harness: kontrol sesi dekat tempat
-       mengetik, bukan di header). -->
+  <!-- Baris kontrol di bawah input.
+       Disusun seperti OpenCode: satu baris setinggi tetap, kontrol rapat tanpa
+       bingkai (ghost), dan scroll horizontal bila tidak muat. Sebelumnya setiap
+       kontrol berupa tombol outline sendiri-sendiri dengan lebarnya masing-masing,
+       sehingga tampak berantakan dan turun baris di layar sempit. -->
   {#if controls}
-    <div class="flex flex-wrap items-center gap-1.5">
+    <div class="flex h-9 min-w-0 items-center gap-1">
       <Button
         variant="ghost"
         size="icon"
@@ -293,7 +324,11 @@ $effect(() => {
       >
         <Paperclip class="size-3.5" />
       </Button>
-      {@render controls()}
+      <div
+        class="no-scrollbar flex h-full min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain"
+      >
+        {@render controls()}
+      </div>
     </div>
   {/if}
 </form>

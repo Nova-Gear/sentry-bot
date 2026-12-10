@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Save, X } from '@lucide/svelte';
+import { Save } from '@lucide/svelte';
 
 import { Badge } from '$lib/components/ui/badge';
 import { Button } from '$lib/components/ui/button';
@@ -16,11 +16,10 @@ interface FilePayload {
 
 interface Props {
   path?: string;
-  onClose?: () => void;
   onSaved?: () => void;
 }
 
-let { path = '', onClose, onSaved }: Props = $props();
+let { path = '', onSaved }: Props = $props();
 
 let content = $state('');
 let original = $state('');
@@ -99,15 +98,7 @@ $effect(() => {
       <Save class="size-3.5" />
       {saving ? 'Menyimpan…' : 'simpan'}
     </Button>
-    <Button
-      variant="ghost"
-      size="icon"
-      class="size-6"
-      aria-label="tutup editor"
-      onclick={() => onClose?.()}
-    >
-      <X class="size-3.5" />
-    </Button>
+    <!-- Tombol tutup disediakan Sheet.Content; jangan tambahkan X kedua. -->
   </header>
 
   {#if error}

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ChevronLeft, FileText, Folder, X } from '@lucide/svelte';
+import { ChevronLeft, FileText, Folder } from '@lucide/svelte';
 import { onMount, untrack } from 'svelte';
 
 import { Button } from '$lib/components/ui/button';
@@ -25,11 +25,10 @@ interface DirPayload {
 
 interface Props {
   onOpenFile?: (path: string) => void;
-  onClose?: () => void;
   refreshKey?: number;
 }
 
-let { onOpenFile, onClose, refreshKey = 0 }: Props = $props();
+let { onOpenFile, refreshKey = 0 }: Props = $props();
 
 let currentPath = $state('');
 let entries = $state<readonly DirEntry[]>([]);
@@ -105,16 +104,8 @@ const label = $derived(
       <ChevronLeft class="size-3.5" />
     </Button>
     <span class="font-mono text-xs text-muted-foreground">{label}</span>
-    <span class="flex-1"></span>
-    <Button
-      variant="ghost"
-      size="icon"
-      class="size-6"
-      aria-label="tutup file browser"
-      onclick={() => onClose?.()}
-    >
-      <X class="size-3.5" />
-    </Button>
+    <!-- Tidak ada tombol tutup di sini: Sheet.Content sudah menyediakannya.
+         Menambahkan satu lagi membuat dua "X" bertumpuk. -->
   </header>
 
   {#if error}

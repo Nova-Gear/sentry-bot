@@ -306,7 +306,7 @@ onMount(() => {
       <Sheet.Title class="sr-only">file workspace</Sheet.Title>
       <div class="min-h-0 flex-1 overflow-auto">
         {#key fileRefresh}
-          <FileBrowser onOpenFile={(path) => (diffPath = path)} onClose={() => (showFiles = false)} />
+          <FileBrowser onOpenFile={(path) => (diffPath = path)} />
         {/key}
       </div>
     </Sheet.Content>
@@ -319,11 +319,10 @@ onMount(() => {
         {#if diffPath !== null}
           <FileEditor
             path={diffPath}
-            onClose={() => (diffPath = null)}
             onSaved={() => (fileRefresh += 1)}
           />
           {#key fileRefresh}
-            <DiffPanel path={diffPath} onClose={() => (diffPath = null)} />
+            <DiffPanel path={diffPath} />
           {/key}
         {/if}
       </div>
