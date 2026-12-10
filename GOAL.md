@@ -93,8 +93,10 @@ Ini sengaja **tidak** dikerjakan. Bila muncul sebagai permintaan, rujuk ke sini.
 | Folder per chat | ✅ dibekukan hermes (`policy.cwd`) | `pwd` = folder sesi |
 | Lampiran | ✅ gambar `--image`, dokumen via prompt | model menyebut isi berkas |
 | Markdown | ✅ `marked` + render Svelte (tanpa `{{@html}}`) | blok kode/tabel |
-| Bentuk UI | ⚠️ sebagian, masih ada selisih dari kiblat | `DESIGN.md` |
-| Layout | ⚠️ sidebar & status bar belum sesuai `LAYOUT.md` §8 | — |
+| Bentuk UI | ✅ pill 32px/r8/p10, menu 160px/item 28px, badge 16px, tombol ikon 20×20 | commit `3de0bc7`, `afd59f5` |
+| Layout | ✅ sidebar dua lapis, bilah status dihapus, kanvas 744px | commit `3e181f4`, `639c1a7`, `d473ea3` |
+| Kelengkapan data | ✅ pin, biaya/token, tool tooltip, hitung subagent | commit `0f5f495`, `392c922`, `f5a1a02` |
+| Audit UI | ✅ tumpang tindih 0, teks meluber 0, console error 0 | diukur 11 Des 2026 |
 | Rilis | ⚠️ binary Windows ada, installer belum dibangun ulang | — |
 
 ---
@@ -103,32 +105,32 @@ Ini sengaja **tidak** dikerjakan. Bila muncul sebagai permintaan, rujuk ke sini.
 
 Urutan kerja. **Kerjakan dari atas**, jangan melompat.
 
-### Tahap 1 — Selesaikan bentuk (tanpa data baru)
+### Tahap 1 — Selesaikan bentuk (tanpa data baru) ✅ SELESAI
 Semua di `GAP.md` §3 (B1–B15). Tidak ada ketergantungan engine.
 
-1. Pill composer (`LAYOUT.md` §4, `COMPONENTS.md` §1)
-2. Tombol & tombol ikon ke ukuran sumber (24/28/32, 20/24/28)
-3. Tutup panel sebagai anak header (sudah, pastikan stabil)
-4. `text-shimmer` untuk status proses
-5. `progress-circle` untuk indikator konteks
-6. Menu, badge, avatar, tooltip ke angka sumber
+1. ✅ Pill composer — 32px, radius 8, padding 10, gap 8, font 13, elevasi
+2. ✅ Ukuran tombol & tombol ikon — kontrol 28px, ikon salin/tutup 20×20
+3. ✅ Tutup panel sebagai anak header — stabil, 1 tombol, tidak menimpa judul
+4. ✅ `text-shimmer` — sapuan 1200ms, reduced-motion dimatikan
+5. ✅ `progress-circle` — 14×14, rotasi −90°, transisi 0.35s
+6. ✅ Menu 160px/item 28px, badge 16px/r2/f11
 
-### Tahap 2 — Layout
-Keputusan di `LAYOUT.md` §9 harus diambil dulu.
+### Tahap 2 — Layout ✅ SELESAI
+7. ✅ Sidebar dua lapis — judul, lalu waktu · model (dari hermes)
+8. ✅ Bilah status dihapus; indikator konteks pindah ke header
+9. ✅ Kanvas 744px, gutter 12px; tepi composer = tepi linimasa (selisih 0)
 
-7. Sidebar → daftar sesi berlapis (judul + waktu + model)
-8. Bilah status: hapus dari dasar jendela, pindahkan ke baris sesi
-9. Composer dock menempel (sudah) + `--session-timeline-inset`
+### Tahap 3 — Kelengkapan data yang ada ✅ SELESAI
+10. ✅ Pin sesi — `PATCH /api/sessions/{id}` hermes (terverifikasi sinkron)
+11. ✅ Biaya & token sesi di header (`$0.0015  3.512→737`)
+12. ✅ Tool card — detail dipotong + tooltip isi penuh
+13. ✅ Subagent dihitung dari `parent_session_id` (hitung saja, GAP.md P2)
 
-### Tahap 3 — Kelengkapan data yang ada
-10. Pin / arsip sesi
-11. Biaya & token per sesi
-12. Tool card lengkap dari `tool_calls`
-13. Daftar subagent (`parent_session_id`)
-
-### Tahap 4 — Rilis
+### Tahap 4 — Rilis ⬜ BERIKUTNYA
 14. Bangun ulang installer Windows setelah semua perubahan
 15. Uji pasang di mesin bersih
+
+Butuh: tag `v*` baru dipush, atau `workflow_dispatch` di GitHub Actions.
 
 ---
 
@@ -136,14 +138,20 @@ Keputusan di `LAYOUT.md` §9 harus diambil dulu.
 
 Proyek dianggap **mencapai tujuan** bila semua benar:
 
-- [ ] Tidak ada bug yang bisa dideteksi sendiri terbawa sampai dilaporkan user
-      (tumpang tindih, teks meluber, console error)
-- [ ] Bentuk UI = `DESIGN.md` (angka terukur)
-- [ ] Layout = `LAYOUT.md` (struktur sebanding)
-- [ ] Tidak ada data yang dikarang (`GAP.md` dipatuhi)
+- [x] Tidak ada bug yang bisa dideteksi sendiri terbawa sampai dilaporkan user
+      → tumpang tindih 0, teks meluber 0, console error 0 (diukur 11 Des 2026)
+- [x] Bentuk UI = `DESIGN.md` (angka terukur)
+      → pill 32/r8/p10/g8/13, menu 160/item 28, badge 16/r2/f11, ikon 20×20
+- [x] Layout = `LAYOUT.md` (struktur sebanding)
+      → sidebar dua lapis, tanpa bilah status, kanvas 744, tepi sejajar
+- [x] Tidak ada data yang dikarang (`GAP.md` dipatuhi)
+      → sources/quotes/rollback tidak dibangun; subagent hanya dihitung
 - [ ] Satu jendela tidak mengganggu jendela lain
+      → `sessionId` per pesan sudah (commit `3960d5f`), perlu uji dua jendela
 - [ ] Installer bisa dipasang dan dipakai di Windows & macOS
-- [ ] `smoke`, `e2e`, `tsc`, build hijau
+      → binary Windows ada; installer belum dibangun ulang
+- [x] `smoke`, `e2e`, `tsc`, build hijau
+      → 21/21, 46/46, 0 error, build ok
 
 ---
 
