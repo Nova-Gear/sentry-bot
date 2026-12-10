@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { ActivityItem, ChatMessage } from '@sentry-bot/shared-types';
+import MarkdownView from './MarkdownView.svelte';
 import { cn } from '$lib/utils';
 
 interface Props {
@@ -76,7 +77,9 @@ $effect(() => {
           {#each message.blocks as block, index (index)}
             {#if block.type === 'text'}
               {#if block.text.trim().length > 0}
-                <p class="whitespace-pre-wrap">{block.text}</p>
+                <!-- Model membalas dengan markdown; dirender agar tebal, daftar,
+                     dan kode inline terbaca, bukan tampil sebagai karakter mentah. -->
+                <MarkdownView text={block.text} />
               {/if}
             {:else if block.type === 'code'}
               <pre class="mt-2 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs"><code
