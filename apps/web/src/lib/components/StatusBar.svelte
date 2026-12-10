@@ -40,24 +40,28 @@ function ringkas(n: number): string {
   {:else if appConfig.error}
     <span class="text-destructive">backend tidak terjangkau</span>
   {:else if appConfig.value}
-    <span>{appConfig.value.app.platform} · {appConfig.value.app.arch}</span>
-    <span class="opacity-40">·</span>
-    <span class="flex items-center gap-1.5">
-      <span
-        class={cn('size-1.5 rounded-full', dot(appConfig.value.engine.status === 'installed'))}
-      ></span>
-      engine {appConfig.value.engine.status}
-    </span>
-    <span class="opacity-40">·</span>
-    <span class="flex items-center gap-1.5">
-      <span class={cn('size-1.5 rounded-full', dot(appConfig.value.gateway === 'ready'))}></span>
-      {appConfig.value.gateway}
-    </span>
+    <!--
+      Hanya keadaan yang BUTUH perhatian yang ditampilkan. Sebelumnya baris ini
+      selalu menampilkan platform, arsitektur, status engine, dan status gateway
+      — informasi diagnostik yang tidak berguna saat mengetik dan membuat area
+      bawah terasa penuh (keluhan UX). Detail lengkap tetap ada di Setting.
+    -->
+    {#if appConfig.value.engine.status !== 'installed'}
+      <span class="flex items-center gap-1.5 text-destructive">
+        <span class={cn('size-1.5 rounded-full', dot(false))}></span>
+        mesin belum siap
+      </span>
+    {:else if appConfig.value.gateway !== 'ready'}
+      <span class="flex items-center gap-1.5 text-destructive">
+        <span class={cn('size-1.5 rounded-full', dot(false))}></span>
+        mesin tidak terjangkau
+      </span>
+    {/if}
     {#if appConfig.value.model.contextWindow !== undefined}
       <span class="opacity-40">·</span>
       <!-- Indikator konteks: lingkaran terisi sebanding pemakaian (pola OpenCode). -->
       <span
-        class="flex items-center gap-1.5"
+        class="ml-auto flex items-center gap-1.5"
         title={persenTerpakai === null
           ? `Batas konteks ${ringkas(appConfig.value.model.contextWindow)} token`
           : `${persenTerpakai.toFixed(1)}% terpakai · sisa ${ringkas(sisaKonteks ?? 0)} dari ${ringkas(appConfig.value.model.contextWindow)} token`}

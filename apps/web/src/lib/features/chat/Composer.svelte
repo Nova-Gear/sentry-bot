@@ -192,8 +192,10 @@ $effect(() => {
 });
 </script>
 
+<!-- Bungkus: memberi jarak tepi dari jendela; kartunya sendiri yang berbingkai. -->
+<div class="border-t border-border px-3 py-3">
 <form
-  class="relative flex flex-col gap-2 border-t border-border p-4 {dragging ? 'ring-2 ring-primary ring-inset' : ''}"
+  class="relative flex flex-col overflow-hidden rounded-xl border border-input bg-card shadow-sm transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30 {dragging ? 'ring-2 ring-primary ring-inset' : ''}"
   aria-label="composer"
   onsubmit={(event: SubmitEvent) => {
     event.preventDefault();
@@ -254,17 +256,27 @@ $effect(() => {
     />
   {/if}
 
-  <!-- Mode shell: bedakan secara visual, karena isinya dijalankan sebagai
-       perintah terminal dan tidak dikirim ke model. -->
+  <!-- Satu kartu composer, meniru OpenCode
+       (packages/app/src/composer/editor/editor.tsx):
+         form.rounded-xl.bg-base.shadow-raised
+           ├─ area mengetik (tanpa border sendiri)
+           └─ footer h-11: kontrol kiri, aksi kanan
+       Sebelumnya tiga lapis bertumpuk: kotak ketik berbingkai, baris kontrol
+       mengambang, lalu baris status teknis. -->
+
+  <!-- Mode shell tampil di atas area ketik, di dalam kartu. -->
   {#if modeShell}
-    <div class="flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-600 dark:text-amber-400">
+    <div
+      class="mx-2 mt-2 flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-600 dark:text-amber-400"
+    >
       <TerminalSquare class="size-3.5" />
       <span>mode shell — perintah dijalankan langsung, tidak dikirim ke model</span>
       <span class="ml-1 rounded bg-background/60 px-1 font-mono text-[10px]">esc</span>
     </div>
   {/if}
 
-  <div class="flex items-end gap-2">
+  <!-- Area mengetik: tanpa bingkai sendiri agar menyatu dengan kartu. -->
+  <div class="min-w-0 flex-1 px-3 pt-2.5">
     <!-- textarea native: listener keydown/`use` harus benar-benar terpasang
          pada elemen, hal yang tidak bisa dijamin lewat prop komponen vendor. -->
     <textarea
@@ -280,55 +292,50 @@ $effect(() => {
       {placeholder}
       rows={1}
       aria-label="pesan"
-      class="max-h-50 min-h-10 w-full flex-1 resize-none rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 placeholder:text-muted-foreground"
+      class="max-h-50 min-h-6 w-full resize-none border-0 bg-transparent p-0 text-[13px] leading-5 outline-none placeholder:text-muted-foreground"
     ></textarea>
-
-    {#if busy}
-      <!-- Tinggi disamakan dengan textarea (40px) agar baris input terlihat utuh;
-           sebelumnya tombol 32px sehingga terlihat lebih pendek dari kotak ketik. -->
-      <Button variant="destructive" size="submit" onclick={() => onStop?.()}>
-        <Square class="size-3.5 fill-current" />
-        Hentikan
-      </Button>
-    {:else}
-      <!-- Pintasan ditunjukkan lewat tooltip, bukan baris teks di bawah composer:
-           baris tambahan membuat area mengetik terlihat berantakan. -->
-      <Button
-        type="submit"
-        size="submit"
-        onclick={submit}
-        title="Enter kirim · Shift+Enter baris baru · ! jalankan perintah · / perintah · @ berkas"
-        disabled={uploading || (text.trim().length === 0 && pending.length === 0)}
-      >
-        <Send class="size-3.5" />
-        {uploading ? '…' : 'Kirim'}
-      </Button>
-    {/if}
   </div>
 
-  <!-- Baris kontrol di bawah input.
-       Disusun seperti OpenCode: satu baris setinggi tetap, kontrol rapat tanpa
-       bingkai (ghost), dan scroll horizontal bila tidak muat. Sebelumnya setiap
-       kontrol berupa tombol outline sendiri-sendiri dengan lebarnya masing-masing,
-       sehingga tampak berantakan dan turun baris di layar sempit. -->
-  {#if controls}
-    <div class="flex h-9 min-w-0 items-center gap-1">
-      <Button
-        variant="ghost-faint"
-        size="icon-sm"
-        class="shrink-0 rounded-[6px] border-0 text-[13px]"
-        aria-label="lampirkan file"
-        title="Lampirkan file"
-        onclick={() => fileInput?.click()}
-        disabled={uploading}
-      >
-        <Paperclip class="size-3.5" />
-      </Button>
+  <!-- Footer: kontrol sesi di kiri (scroll horizontal), aksi di kanan. -->
+  <div class="flex h-11 shrink-0 items-center gap-1 px-2">
+    <Button
+      variant="ghost-faint"
+      size="icon-sm"
+      class="shrink-0 rounded-[6px] border-0"
+      aria-label="lampirkan file"
+      title="Lampirkan file"
+      onclick={() => fileInput?.click()}
+      disabled={uploading}
+    >
+      <Paperclip class="size-3.5" />
+    </Button>
+    {#if controls}
       <div
         class="no-scrollbar flex h-full min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain"
       >
         {@render controls()}
       </div>
+    {/if}
+    <div class="flex shrink-0 items-center">
+      {#if busy}
+        <Button variant="destructive" size="control" class="gap-1.5" onclick={() => onStop?.()}>
+          <Square class="size-3 fill-current" />
+          Hentikan
+        </Button>
+      {:else}
+        <Button
+          type="submit"
+          size="control"
+          class="gap-1.5"
+          onclick={submit}
+          title="Enter kirim · Shift+Enter baris baru · ! jalankan perintah · / perintah · @ berkas"
+          disabled={uploading || (text.trim().length === 0 && pending.length === 0)}
+        >
+          <Send class="size-3.5" />
+          {uploading ? '…' : 'Kirim'}
+        </Button>
+      {/if}
     </div>
-  {/if}
+  </div>
 </form>
+</div>
